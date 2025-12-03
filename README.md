@@ -126,7 +126,7 @@ Defined via `__parameters__`:
        "/path/to/tasmin.nc",
        "/path/to/tasmax.nc"
      ],
-     "predictions_dir": "/base/outputdir/943678"
+     "predictions_dir": "/base/outputdir/"
    }
    ```
 
@@ -202,7 +202,7 @@ Interactive example:
 
 ```bash
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
 
 freva plugin Secs4MPlugin \
   year=2001 \
@@ -210,7 +210,7 @@ freva plugin Secs4MPlugin \
   pr_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/pr/r1i1p1/pr_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
   tasmin_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmin/r1i1p1/tasmin_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
   tasmax_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmax/r1i1p1/tasmax_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
-  outputdir=/path/to//SECS4M_PLUGIN/predictions_era5
+  outputdir=/path/to/SECS4M_PLUGIN/predictions_era5
 ```
 
 Freva will create a run-specific subdirectory under `predictions_era5/` where the output NetCDF is stored.
@@ -219,7 +219,7 @@ Freva will create a run-specific subdirectory under `predictions_era5/` where th
 
 ```bash
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
 
 freva plugin Secs4MPlugin \
   year=2001 \
