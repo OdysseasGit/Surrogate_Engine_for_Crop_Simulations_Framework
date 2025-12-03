@@ -1,0 +1,34 @@
+"""
+
+# Title: Compute SECS4M predictions from a JSON configuration file
+# Author: Odysseas Vlachopoulos
+# Project: SECS4M FREVA PLUGIN
+
+"""
+import json
+import sys
+from pipeline import feed_secs4m
+
+
+def main(config_path: str) -> None:
+    with open(config_path) as f:
+        cfg = json.load(f)
+
+    year = int(cfg["year"])
+    experiment_name = cfg["experiment_name"]
+    filepaths = cfg["filepaths"]
+    predictions_dir = cfg["predictions_dir"]
+
+    result_file = feed_secs4m(
+        year=year,
+        experiment_name=experiment_name,
+        filepaths=filepaths,
+        predictions_dir=predictions_dir,
+    )
+    print(f"[compute_secs4m] result: {result_file}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(f"Usage: {sys.argv[0]} path_to_config.json")
+    main(sys.argv[1])
