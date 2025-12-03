@@ -168,17 +168,9 @@ This setup assumes a Freva-enabled environment (e.g. DKRZ with XCES modules). Ty
 module load clint xces
 ```
 
-and a local conda env:
-
-```bash
-# from /work/.../SECS4M_PLUGIN
-conda create -p plugin_env python=3.11  # example
-conda activate ./plugin_env
-# install required Python packages for SECS4M here
-```
-
-> **Note:** Exact package versions are project-specific and should be documented in an `environment.yml` or `requirements.txt` if available.
-
+and a local conda env. 
+Exact package versions are project-specific and are documented in `plugin-env.yml`.
+The local environment is contructed using the dedicated Makefile
 ---
 
 ## Freva Integration
@@ -186,12 +178,12 @@ conda activate ./plugin_env
 To make the plugin visible to Freva, set:
 
 ```bash
-export EVALUATION_SYSTEM_PLUGINS=/work/bb1152/b381971/SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
 ```
 
 where:
 
-- `/work/bb1152/b381971/SECS4M_PLUGIN` is the directory containing `secs4m_wrapper.py`.
+- `/path/to//SECS4M_PLUGIN` is the directory containing `secs4m_wrapper.py`.
 - `secs4m_wrapper` is the module name (filename without `.py`) which defines `Secs4MPlugin`.
 
 You can then list the plugin via Freva:
@@ -210,7 +202,7 @@ Interactive example:
 
 ```bash
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/work/bb1152/b381971/SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
 
 freva plugin Secs4MPlugin \
   year=2001 \
@@ -218,7 +210,7 @@ freva plugin Secs4MPlugin \
   pr_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/pr/r1i1p1/pr_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
   tasmin_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmin/r1i1p1/tasmin_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
   tasmax_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmax/r1i1p1/tasmax_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
-  outputdir=/work/bb1152/b381971/SECS4M_PLUGIN/predictions_era5
+  outputdir=/path/to//SECS4M_PLUGIN/predictions_era5
 ```
 
 Freva will create a run-specific subdirectory under `predictions_era5/` where the output NetCDF is stored.
@@ -227,15 +219,15 @@ Freva will create a run-specific subdirectory under `predictions_era5/` where th
 
 ```bash
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/work/bb1152/b381971/SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
 
 freva plugin Secs4MPlugin \
   year=2001 \
   experiment_name=eobs \
-  pr_file=/work/bb1152/b381971/EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  tasmin_file=/work/bb1152/b381971/EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  tasmax_file=/work/bb1152/b381971/EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  outputdir=/work/bb1152/b381971/SECS4M_PLUGIN/predictions_eobs
+  pr_file=/path/to/EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc \
+  tasmin_file=/path/to/EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc \
+  tasmax_file=/path/to/EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc \
+  outputdir=/path/to/SECS4M_PLUGIN/predictions_eobs
 ```
 
 (In this case the input files are full-period E-OBS datasets; `year` controls the simulation year to emulate.)
@@ -259,7 +251,7 @@ YEAR=2001
 EXPERIMENT="era5"  # or "eobs"
 
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/work/bb1152/b381971/SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
 
 # Choose input files based on experiment
 if [[ "${EXPERIMENT}" == "era5" ]]; then
@@ -267,15 +259,15 @@ if [[ "${EXPERIMENT}" == "era5" ]]; then
   TASMIN_FILE="/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmin/r1i1p1/tasmin_day_reanalysis_era5_r1i1p1_${YEAR}0101-${YEAR}1231.nc"
   TASMAX_FILE="/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmax/r1i1p1/tasmax_day_reanalysis_era5_r1i1p1_${YEAR}0101-${YEAR}1231.nc"
 elif [[ "${EXPERIMENT}" == "eobs" ]]; then
-  PR_FILE="/work/bb1152/b381971/EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc"
-  TASMIN_FILE="/work/bb1152/b381971/EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc"
-  TASMAX_FILE="/work/bb1152/b381971/EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc"
+  PR_FILE="/path/to//EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc"
+  TASMIN_FILE="/path/to//EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc"
+  TASMAX_FILE="/path/to//EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc"
 else
   echo "Unsupported EXPERIMENT='${EXPERIMENT}'" >&2
   exit 1
 fi
 
-OUT_BASE="/work/bb1152/b381971/SECS4M_PLUGIN"
+OUT_BASE="/path/to//SECS4M_PLUGIN"
 OUTPUTDIR="${OUT_BASE}/predictions_${EXPERIMENT}"
 mkdir -p "${OUTPUTDIR}"
 
