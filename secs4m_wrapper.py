@@ -1,0 +1,126 @@
+"""
+
+# Title: Freva plugin wrapper for running the SECS4M surrogate crop model.
+# Author: Odysseas Vlachopoulos
+# Project: SECS4M FREVA PLUGIN
+
+"""
+import os
+import json
+from tempfile import NamedTemporaryFile
+
+from evaluation_system.api import plugin, parameters
+
+
+class Secs4MPlugin(plugin.PluginAbstract):
+    """Freva wrapper for the SECS4M pipeline (using local conda env)."""
+
+    tool_developer = {
+        "name": "Odysseas Vlachopoulos",
+        "email": "odysseas.vlachopoulos@zeu.uni-giessen.de",
+    }
+
+    __short_description__ = "Run SECS4M surrogate model on ERA5/E-OBS inputs."
+    __version__ = (1, 0, 0)
+
+    __long_description__ = (
+        "Freva plugin wrapper for the SECS4M crop model surrogate. "
+        "It writes a JSON config and executes the SECS4M core "
+        "inside a local conda environment (plugin_env)."
+    )
+
+    __parameters__ = parameters.ParameterDictionary(
+        parameters.Integer(
+            name="year",
+            mandatory=True,
+            help="Year to emulate (e.g. 1995).",
+        ),
+        parameters.String(
+            name="experiment_name",
+            mandatory=True,
+            default="era5",
+            help="Dataset/experiment name, e.g. 'era5' or 'eobs'.",
+        ),
+        parameters.File(
+            name="pr_file",
+            mandatory=True,
+            help="Daily precipitation NetCDF (variable 'pr').",
+        ),
+        parameters.File(
+            name="tasmin_file",
+            mandatory=True,
+            help="Daily minimum temperature NetCDF (tasmin).",
+        ),
+        parameters.File(
+            name="tasmax_file",
+            mandatory=True,
+            help="Daily maximum temperature NetCDF (tasmax).",
+        ),
+        parameters.Directory(
+            name="outputdir",
+            mandatory=True,
+            default="$USER_OUTPUT_DIR",
+            help="Output directory for the SECS4M result NetCDF.",
+        ),
+    )
+
+    def run_tool(self, config_dict=None):
+        if config_dict is None:
+            config_dict = {}
+
+        year = int(config_dict["year"])
+        experiment_name = config_dict["experiment_name"]
+
+        filepaths = [
+            config_dict["pr_file"],
+            config_dict["tasmin_file"],
+            config_dict["tasmax_file"],
+        ]
+
+        outputdir = config_dict["outputdir"]
+        os.makedirs(outputdir, exist_ok=True)
+
+        # Dump config to a temporary JSON file
+        payload = {
+            "year": year,
+            "experiment_name": experiment_name,
+            "filepaths": filepaths,
+            "predictions_dir": outputdir,
+        }
+
+        with NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tf:
+            json.dump(payload, tf)
+            cfg_path = tf.name
+
+        # Build environment so that plugin_env's python is used
+        env = os.environ.copy()
+        this_dir = os.path.dirname(os.path.abspath(__file__))
+
+        plugin_env_dir = os.path.join(this_dir, "plugin_env")
+        plugin_env_bin = os.path.join(plugin_env_dir, "bin")
+        plugin_env_lib = os.path.join(plugin_env_dir, "lib")
+
+        # Prepend plugin_env/bin so "python" points to plugin_env's interpreter
+        env["PATH"] = plugin_env_bin + os.pathsep + env.get("PATH", "")
+
+        # Ensure plugin_env/lib is visible for compiled libs (TF, etc.)
+        env["LD_LIBRARY_PATH"] = plugin_env_lib + os.pathsep + env.get(
+            "LD_LIBRARY_PATH", ""
+        )
+
+        compute_script = os.path.join(this_dir, "src", "compute_secs4m.py")
+
+        cmd = f"python {compute_script} {cfg_path}"
+        print(f"[Secs4MPlugin] Calling: {cmd}")
+        self.call(cmd, env=env)
+
+        try:
+            os.remove(cfg_path)
+        except OSError:
+            pass
+
+        return self.prepare_output(outputdir)
+
+    # Backward compatible name if the Freva instance still uses runTool:
+    def runTool(self, config_dict=None):
+        return self.run_tool(config_dict)
