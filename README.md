@@ -183,7 +183,7 @@ export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
 
 where:
 
-- `/path/to//SECS4M_PLUGIN` is the directory containing `secs4m_wrapper.py`.
+- `/path/to/SECS4M_PLUGIN` is the directory containing `secs4m_wrapper.py`.
 - `secs4m_wrapper` is the module name (filename without `.py`) which defines `Secs4MPlugin`.
 
 You can then list the plugin via Freva:
@@ -251,7 +251,7 @@ YEAR=2001
 EXPERIMENT="era5"  # or "eobs"
 
 module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to//SECS4M_PLUGIN,secs4m_wrapper
+export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
 
 # Choose input files based on experiment
 if [[ "${EXPERIMENT}" == "era5" ]]; then
@@ -269,7 +269,6 @@ fi
 
 OUT_BASE="/path/to//SECS4M_PLUGIN"
 OUTPUTDIR="${OUT_BASE}/predictions_${EXPERIMENT}"
-mkdir -p "${OUTPUTDIR}"
 
 freva plugin Secs4MPlugin \
   year="${YEAR}" \
