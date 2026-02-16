@@ -138,6 +138,9 @@ class Secs4M(plugin.PluginAbstract):
         outputdir = config_dict["outputdir"]
         os.makedirs(outputdir, exist_ok=True)
 
+        cachedir = Path(config_dict["cachedir"]).expanduser().absolute()
+        os.makedirs(cachedir)
+
         # Dump config to a temporary JSON file
         payload = {
             "year": year,
