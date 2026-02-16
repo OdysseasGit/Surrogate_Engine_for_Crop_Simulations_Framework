@@ -9,8 +9,19 @@ import os
 import json
 from tempfile import NamedTemporaryFile
 
+import freva
 from evaluation_system.api import plugin, parameters
-
+from evaluation_system.api.parameters import (
+    ParameterDictionary as ParamDict,
+    SolrField,
+    Bool,
+    String,
+    Integer,
+    SelectField,
+    Directory,
+    CacheDirectory,
+    File,
+)
 
 class Secs4M(plugin.PluginAbstract):
     """Freva wrapper for the SECS4M pipeline (using local conda env)."""
@@ -29,34 +40,34 @@ class Secs4M(plugin.PluginAbstract):
         "inside a local conda environment (plugin_env)."
     )
 
-    __parameters__ = parameters.ParameterDictionary(
-        parameters.Integer(
+    __parameters__ = ParamDict(
+        Integer(
             name="year",
             mandatory=True,
             help="Year to emulate (e.g. 1995).",
         ),
-        parameters.String(
+        String(
             name="experiment_name",
             mandatory=True,
             default="era5",
             help="Dataset/experiment name, e.g. 'era5' or 'eobs'.",
         ),
-        parameters.File(
+        File(
             name="pr_file",
             mandatory=True,
             help="Daily precipitation NetCDF (variable 'pr').",
         ),
-        parameters.File(
+        File(
             name="tasmin_file",
             mandatory=True,
             help="Daily minimum temperature NetCDF (tasmin).",
         ),
-        parameters.File(
+        File(
             name="tasmax_file",
             mandatory=True,
             help="Daily maximum temperature NetCDF (tasmax).",
         ),
-        parameters.Directory(
+        Directory(
             name="outputdir",
             mandatory=True,
             default="$USER_OUTPUT_DIR",
