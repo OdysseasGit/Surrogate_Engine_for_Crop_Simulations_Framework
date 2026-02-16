@@ -6,7 +6,10 @@
 
 """
 import os
+from shutil import rmtree
 import json
+from pathlib import Path
+
 from tempfile import NamedTemporaryFile
 
 import freva
@@ -67,11 +70,20 @@ class Secs4M(plugin.PluginAbstract):
             mandatory=True,
             help="Daily maximum temperature NetCDF (tasmax).",
         ),
+        CacheDirectory(
+            name="cachedir",
+            default="$USER_CACHE_DIR",
+            help=("Choose your cache directory."),
+        ),
         Directory(
             name="outputdir",
-            mandatory=True,
-            default="$USER_OUTPUT_DIR",
+            default="$USER_OUTPUT_DIR/$SYSTEM_DATETIME",
             help="Output directory for the SECS4M result NetCDF.",
+        ),
+        Bool(
+            name="cacheclear",
+            default=True,
+            help=("Set to 'False' to keep the cache."),
         ),
     )
 
@@ -99,9 +111,11 @@ class Secs4M(plugin.PluginAbstract):
             "predictions_dir": outputdir,
         }
 
-        with NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tf:
+        # The config_dict is passed on via a json file
+        cfg_path = cachedir / "out.json"
+        error_file = cachedir / "error.json"
+        with open(cfg_path, "w") as tf:
             json.dump(payload, tf)
-            cfg_path = tf.name
 
         # Build environment so that plugin_env's python is used
         env = os.environ.copy()
@@ -125,10 +139,10 @@ class Secs4M(plugin.PluginAbstract):
         print(f"[Secs4MPlugin] Calling: {cmd}")
         self.call(cmd, env=env)
 
-        try:
-            os.remove(cfg_path)
-        except OSError:
-            pass
+        if config_dict["cacheclear"] is True:
+            rmtree(cachedir)
+        else:
+            os.symlink(cachedir, outputdir / "cache")
 
         return self.prepare_output(outputdir)
 
