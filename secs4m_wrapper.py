@@ -49,26 +49,38 @@ class Secs4M(plugin.PluginAbstract):
             mandatory=True,
             help="Year to emulate (e.g. 1995).",
         ),
-        String(
-            name="experiment_name",
+        SolrField(
+            name="project",
+            facet="project",
             mandatory=True,
-            default="era5",
-            help="Dataset/experiment name, e.g. 'era5' or 'eobs'.",
+            help="Project facet for input data search. Use 'reanalysis' for ERA5 or 'observations' for E-OBS. Or use other parameters to use modified 'user data'.",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],
+            },
         ),
-        File(
-            name="pr_file",
+        SolrField(
+            name="product",
+            help="Product facet for input data search. Use 'reanalysis' for ERA5 or 'grid' for E-OBS. Or use other parameters to use modified 'user data'.",
+            facet="product",
             mandatory=True,
-            help="Daily precipitation NetCDF (variable 'pr').",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],                
+            },
         ),
-        File(
-            name="tasmin_file",
+        SolrField(
+            name="experiment",
+            facet="experiment",
+            help="Experiment facet for input data search. 'ERA5' or 'E-OBS' is possible.",
             mandatory=True,
-            help="Daily minimum temperature NetCDF (tasmin).",
-        ),
-        File(
-            name="tasmax_file",
-            mandatory=True,
-            help="Daily maximum temperature NetCDF (tasmax).",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],                
+            },
         ),
         CacheDirectory(
             name="cachedir",
@@ -87,12 +99,35 @@ class Secs4M(plugin.PluginAbstract):
         ),
     )
 
+    def find_files(self, config_dict):
+        # find_files uses SolrFields in config_dict
+        # freva databrowser is used with search keys and values of config_dict
+        # files found by databrowser are stored in config_dict for later usage
+        # ###
+        search_keys = (
+            "project",
+            "product",
+            "experiment"
+        )
+        search_args = {key: config_dict[key] for key in search_keys}
+        search_args["time_frequency"] = "1day"
+        
+        var = ["pr", "tasmax", "tasmin"]
+        yearstr = str(config_dict["year"])
+        timeperiod = yearstr + " to " + yearstr
+        for v in var:
+            config_dict[v+"_file"] = next(freva.databrowser(**search_args, variable=v, time=timeperiod, time_select="flexible"))
+
+    
     def run_tool(self, config_dict=None):
         if config_dict is None:
             config_dict = {}
 
+        # find files fills config_dict with file names of parameters pr, tasmin, tasmax
+        self.find_files(config_dict)
+
         year = int(config_dict["year"])
-        experiment_name = config_dict["experiment_name"]
+        experiment_name = config_dict["experiment"]
 
         filepaths = [
             config_dict["pr_file"],
