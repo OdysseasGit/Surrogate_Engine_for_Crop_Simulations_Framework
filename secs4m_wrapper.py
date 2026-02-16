@@ -12,7 +12,7 @@ from tempfile import NamedTemporaryFile
 from evaluation_system.api import plugin, parameters
 
 
-class Secs4MPlugin(plugin.PluginAbstract):
+class Secs4M(plugin.PluginAbstract):
     """Freva wrapper for the SECS4M pipeline (using local conda env)."""
 
     tool_developer = {
