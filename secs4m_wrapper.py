@@ -6,13 +6,27 @@
 
 """
 import os
+from shutil import rmtree
 import json
+from pathlib import Path
+
 from tempfile import NamedTemporaryFile
 
+import freva
 from evaluation_system.api import plugin, parameters
+from evaluation_system.api.parameters import (
+    ParameterDictionary as ParamDict,
+    SolrField,
+    Bool,
+    String,
+    Integer,
+    SelectField,
+    Directory,
+    CacheDirectory,
+    File,
+)
 
-
-class Secs4MPlugin(plugin.PluginAbstract):
+class Secs4M(plugin.PluginAbstract):
     """Freva wrapper for the SECS4M pipeline (using local conda env)."""
 
     tool_developer = {
@@ -29,47 +43,91 @@ class Secs4MPlugin(plugin.PluginAbstract):
         "inside a local conda environment (plugin_env)."
     )
 
-    __parameters__ = parameters.ParameterDictionary(
-        parameters.Integer(
+    __parameters__ = ParamDict(
+        Integer(
             name="year",
             mandatory=True,
             help="Year to emulate (e.g. 1995).",
         ),
-        parameters.String(
-            name="experiment_name",
+        SolrField(
+            name="project",
+            facet="project",
             mandatory=True,
-            default="era5",
-            help="Dataset/experiment name, e.g. 'era5' or 'eobs'.",
+            help="Project facet for input data search. Use 'reanalysis' for ERA5 or 'observations' for E-OBS. Or use other parameters to use modified 'user data'.",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],
+            },
         ),
-        parameters.File(
-            name="pr_file",
+        SolrField(
+            name="product",
+            help="Product facet for input data search. Use 'reanalysis' for ERA5 or 'grid' for E-OBS. Or use other parameters to use modified 'user data'.",
+            facet="product",
             mandatory=True,
-            help="Daily precipitation NetCDF (variable 'pr').",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],                
+            },
         ),
-        parameters.File(
-            name="tasmin_file",
+        SolrField(
+            name="experiment",
+            facet="experiment",
+            help="Experiment facet for input data search. 'ERA5' or 'E-OBS' is possible.",
             mandatory=True,
-            help="Daily minimum temperature NetCDF (tasmin).",
+            predefined_facets={
+                "time_frequency": ["1day"],
+                "variable": ["tasmax", "tasmin", "pr"],
+                "experiment": ["eobs", "era5"],                
+            },
         ),
-        parameters.File(
-            name="tasmax_file",
-            mandatory=True,
-            help="Daily maximum temperature NetCDF (tasmax).",
+        CacheDirectory(
+            name="cachedir",
+            default="$USER_CACHE_DIR",
+            help=("Choose your cache directory."),
         ),
-        parameters.Directory(
+        Directory(
             name="outputdir",
-            mandatory=True,
-            default="$USER_OUTPUT_DIR",
+            default="$USER_OUTPUT_DIR/$SYSTEM_DATETIME",
             help="Output directory for the SECS4M result NetCDF.",
+        ),
+        Bool(
+            name="cacheclear",
+            default=True,
+            help=("Set to 'False' to keep the cache."),
         ),
     )
 
+    def find_files(self, config_dict):
+        # find_files uses SolrFields in config_dict
+        # freva databrowser is used with search keys and values of config_dict
+        # files found by databrowser are stored in config_dict for later usage
+        # ###
+        search_keys = (
+            "project",
+            "product",
+            "experiment"
+        )
+        search_args = {key: config_dict[key] for key in search_keys}
+        search_args["time_frequency"] = "1day"
+        
+        var = ["pr", "tasmax", "tasmin"]
+        yearstr = str(config_dict["year"])
+        timeperiod = yearstr + " to " + yearstr
+        for v in var:
+            config_dict[v+"_file"] = next(freva.databrowser(**search_args, variable=v, time=timeperiod, time_select="flexible"))
+
+    
     def run_tool(self, config_dict=None):
         if config_dict is None:
             config_dict = {}
 
+        # find files fills config_dict with file names of parameters pr, tasmin, tasmax
+        self.find_files(config_dict)
+
         year = int(config_dict["year"])
-        experiment_name = config_dict["experiment_name"]
+        experiment_name = config_dict["experiment"]
 
         filepaths = [
             config_dict["pr_file"],
@@ -80,6 +138,9 @@ class Secs4MPlugin(plugin.PluginAbstract):
         outputdir = config_dict["outputdir"]
         os.makedirs(outputdir, exist_ok=True)
 
+        cachedir = Path(config_dict["cachedir"]).expanduser().absolute()
+        os.makedirs(cachedir)
+
         # Dump config to a temporary JSON file
         payload = {
             "year": year,
@@ -88,9 +149,11 @@ class Secs4MPlugin(plugin.PluginAbstract):
             "predictions_dir": outputdir,
         }
 
-        with NamedTemporaryFile(mode="w", suffix=".json", delete=False) as tf:
+        # The config_dict is passed on via a json file
+        cfg_path = cachedir / "out.json"
+        error_file = cachedir / "error.json"
+        with open(cfg_path, "w") as tf:
             json.dump(payload, tf)
-            cfg_path = tf.name
 
         # Build environment so that plugin_env's python is used
         env = os.environ.copy()
@@ -114,10 +177,10 @@ class Secs4MPlugin(plugin.PluginAbstract):
         print(f"[Secs4MPlugin] Calling: {cmd}")
         self.call(cmd, env=env)
 
-        try:
-            os.remove(cfg_path)
-        except OSError:
-            pass
+        if config_dict["cacheclear"] is True:
+            rmtree(cachedir)
+        else:
+            os.symlink(cachedir, outputdir / "cache")
 
         return self.prepare_output(outputdir)
 
