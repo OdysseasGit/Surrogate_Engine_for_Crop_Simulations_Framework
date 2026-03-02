@@ -25,7 +25,8 @@ except Exception as e:
 
 
 # --- configure output directory for preprocessed files ---
-ecropsweatherdatadir = '/work/bb1152/b381971/SECS4M_PLUGIN/preprocessed_eobs/'
+here = os.path.dirname(os.path.abspath(__file__))      # …/src
+ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_eobs")
 os.makedirs(ecropsweatherdatadir, exist_ok=True)
 
 weather_vars = ['tn', 'tx', 'rr']  # rr is pr
