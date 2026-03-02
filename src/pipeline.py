@@ -131,7 +131,7 @@ def make_var_order(ds_or_names, max_lag=5):
 
 
 def feed_secs4m(year, experiment_name, filepaths, predictions_dir):
-    predictions_flpth = os.path.join(os.sep, predictions_dir, f"{year}_TWSO_predictions_{experiment_name}.nc")
+    predictions_flpth = os.path.join(os.sep, predictions_dir, f"{year}_TWSO_SECS4M_{experiment_name}.nc")
 
     preprocessed_filepaths = [None, None, None]
     if experiment_name == 'era5':
