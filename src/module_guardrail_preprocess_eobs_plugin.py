@@ -9,10 +9,19 @@
     2. Shift the time coordinate by +12 hours.
     3. Return the preprocessed filepaths.
 """
-
 import os, re
 import numpy as np
 import xarray as xr
+import yaml
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(BASE_DIR)
+yml_path = os.path.join(parent_dir, "plugin-paths.yml")
+with open(yml_path, "r") as f:
+    cfg_paths = yaml.safe_load(f)
+paths = cfg_paths["paths"]
+
+
 # --- CDO setup ---
 try:
     from cdo import Cdo
@@ -24,18 +33,18 @@ except Exception as e:
     ) from e
 
 
+<<<<<<< HEAD
 # --- configure output directory for preprocessed files ---
 here = os.path.dirname(os.path.abspath(__file__))      # …/src
 ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_eobs")
 os.makedirs(ecropsweatherdatadir, exist_ok=True)
+=======
+>>>>>>> cbaa7e5 (Ignore plugin_env)
 
 weather_vars = ['tn', 'tx', 'rr']  # rr is pr
 
 # The xces eobs have a fixed spatial window: crop the 0.25deg EOBS accordingly
-eobs_xces_filepath = (
-    '/work/bm1159/XCES/data4xces/observations/grid/ECAD/ECAD/EOBS/day/atmos/day/'
-    'r1i1p1/tasmax/v29.0e/tasmax_day_ECAD_EOBS_r1i1p1_20230101-20231231.nc'
-)
+eobs_xces_filepath = paths['eobs_xces']
 
 
 def matches_any_var(text: str, vars_filter) -> bool:
@@ -96,7 +105,7 @@ def _shift_time_by_12h(nc_path: str) -> None:
 
 
 # --- Cut the files to the specific extent, now using the XCES reference window ---
-def crop_eobs(flpth, vars_filter=weather_vars):
+def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
     """
     Crop a single EOBS file to the extent of the XCES reference EOBS,
     shift the time by +12h, and write a *_prepr.nc file.
@@ -119,7 +128,7 @@ def crop_eobs(flpth, vars_filter=weather_vars):
     if vars_filter is None or matches_any_var(flpth, vars_filter):
         outfile = os.path.join(
             os.sep,
-            ecropsweatherdatadir,
+            preprocessed_dir,
             os.path.basename(flpth).split('.nc')[0] + '_prepr.nc'
         )
 
@@ -134,7 +143,7 @@ def crop_eobs(flpth, vars_filter=weather_vars):
     return outfile
 
 
-def run_preprocessing_eobs(eobs_filepaths, vars_filter=weather_vars):
+def run_preprocessing_eobs(eobs_filepaths, preprocessed_dir, vars_filter=weather_vars):
     """
     Main entry point to be called from another script.
 
@@ -155,7 +164,7 @@ def run_preprocessing_eobs(eobs_filepaths, vars_filter=weather_vars):
 
     for filepath in eobs_filepaths:
         print(f"\n=== Processing {filepath} ===")
-        out = crop_eobs(str(filepath), vars_filter=vars_filter)
+        out = crop_eobs(str(filepath), preprocessed_dir, vars_filter=vars_filter)
 
         if out:
             status = "created_or_exists" if os.path.exists(out) else "unknown"

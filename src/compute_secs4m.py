@@ -18,15 +18,22 @@ def main(config_path: str) -> None:
     experiment_name = cfg["experiment_name"]
     filepaths = cfg["filepaths"]
     predictions_dir = cfg["predictions_dir"]
+    preprocessed_dir = cfg["preprocessed_dir"]
 
     result_file = feed_secs4m(
         year=year,
         experiment_name=experiment_name,
         filepaths=filepaths,
         predictions_dir=predictions_dir,
+        preprocessed_dir=preprocessed_dir,
     )
     print(f"[compute_secs4m] result: {result_file}")
 
+    # NEW: persist result for the wrapper
+    result_filepath = cfg.get("result_filepath")
+    if result_filepath:
+        with open(result_filepath, "w") as f:
+            f.write(result_file.strip() + "\n")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

@@ -20,10 +20,17 @@ except Exception as e:
     ) from e
 
 
+<<<<<<< HEAD
 # --- configure output directory for preprocessed files ---
 here = os.path.dirname(os.path.abspath(__file__))      # …/src
 ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_era")
 os.makedirs(ecropsweatherdatadir, exist_ok=True)
+=======
+# # --- configure output directory for preprocessed files ---
+# here = os.path.dirname(os.path.abspath(__file__))      # …/src
+# ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_era")
+# os.makedirs(ecropsweatherdatadir, exist_ok=True)
+>>>>>>> cbaa7e5 (Ignore plugin_env)
 
 weather_vars = ['tasmin', 'tasmax', 'pr']
 temp_res = 'day'
@@ -43,14 +50,14 @@ def matches_any_var(text: str, vars_filter) -> bool:
 
 
 # Cut the files to the specific extent, now with vars_filter support ---
-def crop_era(flpth, year, vars_filter=weather_vars):
+def crop_era(flpth, year, preprocessed_dir, vars_filter=weather_vars):
     outfile = ''
     coords = "-20,67,25,80"
     # Must match year *and* one of the requested variables, if provided
     if ('_' + str(year)) in flpth and (vars_filter is None or matches_any_var(flpth, vars_filter)):
         outfile = os.path.join(
             os.sep,
-            ecropsweatherdatadir,
+            preprocessed_dir,
             os.path.basename(flpth).split('.nc')[0] + '_prepr.nc'
         )
         if not os.path.exists(outfile):
@@ -88,7 +95,7 @@ def common_year_from_filepaths(paths):
     return years[0]
 
 
-def run_preprocessing_era(reanalysis_filepaths, vars_filter=weather_vars):
+def run_preprocessing_era(reanalysis_filepaths, preprocessed_dir, vars_filter=weather_vars):
     """
     Main entry point to be called from another script.
 
@@ -112,7 +119,7 @@ def run_preprocessing_era(reanalysis_filepaths, vars_filter=weather_vars):
 
     for filepath in reanalysis_filepaths:
         print(f"\n=== Processing {filepath} ===")
-        out = crop_era(str(filepath), year, vars_filter=vars_filter)
+        out = crop_era(str(filepath), year, preprocessed_dir, vars_filter=vars_filter)
         if out:
             status = "created_or_exists" if os.path.exists(out) else "unknown"
         else:

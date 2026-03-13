@@ -26,7 +26,7 @@ from evaluation_system.api.parameters import (
     File,
 )
 
-class Secs4M(plugin.PluginAbstract):
+class Secs4MPlugin(plugin.PluginAbstract):
     """Freva wrapper for the SECS4M pipeline (using local conda env)."""
 
     tool_developer = {
@@ -56,7 +56,7 @@ class Secs4M(plugin.PluginAbstract):
             help="Project facet for input data search. Use 'reanalysis' for ERA5 or 'observations' for E-OBS. Or use other parameters to use modified 'user data'.",
             predefined_facets={
                 "time_frequency": ["1day"],
-                "variable": ["tasmax", "tasmin", "pr"],
+                "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],
             },
         ),
@@ -67,7 +67,7 @@ class Secs4M(plugin.PluginAbstract):
             mandatory=True,
             predefined_facets={
                 "time_frequency": ["1day"],
-                "variable": ["tasmax", "tasmin", "pr"],
+                "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],                
             },
         ),
@@ -78,7 +78,7 @@ class Secs4M(plugin.PluginAbstract):
             mandatory=True,
             predefined_facets={
                 "time_frequency": ["1day"],
-                "variable": ["tasmax", "tasmin", "pr"],
+                "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],                
             },
         ),
@@ -111,8 +111,12 @@ class Secs4M(plugin.PluginAbstract):
         )
         search_args = {key: config_dict[key] for key in search_keys}
         search_args["time_frequency"] = "1day"
-        
-        var = ["pr", "tasmax", "tasmin"]
+
+        if search_args["experiment"] == "eobs":
+            var = ["rr", "tx", "tn"]
+        else:
+            var = ["pr", "tasmax", "tasmin"]
+
         yearstr = str(config_dict["year"])
         timeperiod = yearstr + " to " + yearstr
         for v in var:
@@ -129,17 +133,30 @@ class Secs4M(plugin.PluginAbstract):
         year = int(config_dict["year"])
         experiment_name = config_dict["experiment"]
 
-        filepaths = [
-            config_dict["pr_file"],
-            config_dict["tasmin_file"],
-            config_dict["tasmax_file"],
-        ]
+        if experiment_name == "eobs":
+            filepaths = [
+                config_dict["rr_file"],
+                config_dict["tn_file"],
+                config_dict["tx_file"],
+            ]
+        else:
+            filepaths = [
+                config_dict["pr_file"],
+                config_dict["tasmin_file"],
+                config_dict["tasmax_file"],
+            ]
 
         outputdir = config_dict["outputdir"]
         os.makedirs(outputdir, exist_ok=True)
 
-        cachedir = Path(config_dict["cachedir"]).expanduser().absolute()
-        os.makedirs(cachedir)
+        cachedir = os.path.abspath(os.path.expanduser(config_dict["cachedir"]))
+        os.makedirs(cachedir, exist_ok=True)
+
+        preprocessed_dir = os.path.join(cachedir, "preprocessed", experiment_name)
+        os.makedirs(preprocessed_dir, exist_ok=True)
+
+        # This is NOT the result file. It's a tiny text file that will store the result file path.
+        result_filepath = os.path.join(cachedir, "result_path.txt")
 
         # Dump config to a temporary JSON file
         payload = {
@@ -147,11 +164,13 @@ class Secs4M(plugin.PluginAbstract):
             "experiment_name": experiment_name,
             "filepaths": filepaths,
             "predictions_dir": outputdir,
+            "preprocessed_dir": str(preprocessed_dir),
+            "result_filepath": str(result_filepath),
         }
 
         # The config_dict is passed on via a json file
-        cfg_path = cachedir / "out.json"
-        error_file = cachedir / "error.json"
+        cfg_path = os.path.join(cachedir, "out.json")
+        error_file = os.path.join(cachedir, "error.json")
         with open(cfg_path, "w") as tf:
             json.dump(payload, tf)
 
@@ -176,6 +195,30 @@ class Secs4M(plugin.PluginAbstract):
         cmd = f"python {compute_script} {cfg_path}"
         print(f"[Secs4MPlugin] Calling: {cmd}")
         self.call(cmd, env=env)
+
+        # run compute
+        self.call(cmd, env=env)
+
+        # read the produced result file path
+        with open(result_filepath, "r") as f:
+            result_file = f.read().strip()
+
+        if not result_file or not os.path.exists(result_file):
+            raise RuntimeError(f"Result file missing: {result_file}")
+
+        # index into databrowser (Solr)
+        self.add_output_to_databrowser(
+            plugin_output=result_file,
+            project=config_dict["project"],
+            product=f'secs4m_{experiment_name}',
+            model="secs4m",
+            ensemble=f"y{year}",
+            time_frequency="1day",
+            variable="TWSO",
+            experiment="Yields",#experiment_name,
+            index_data=True,
+        )
+
 
         if config_dict["cacheclear"] is True:
             rmtree(cachedir)
