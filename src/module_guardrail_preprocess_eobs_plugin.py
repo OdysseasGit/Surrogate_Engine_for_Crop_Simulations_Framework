@@ -33,14 +33,6 @@ except Exception as e:
     ) from e
 
 
-<<<<<<< HEAD
-# --- configure output directory for preprocessed files ---
-here = os.path.dirname(os.path.abspath(__file__))      # …/src
-ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_eobs")
-os.makedirs(ecropsweatherdatadir, exist_ok=True)
-=======
->>>>>>> cbaa7e5 (Ignore plugin_env)
-
 weather_vars = ['tn', 'tx', 'rr']  # rr is pr
 
 # The xces eobs have a fixed spatial window: crop the 0.25deg EOBS accordingly

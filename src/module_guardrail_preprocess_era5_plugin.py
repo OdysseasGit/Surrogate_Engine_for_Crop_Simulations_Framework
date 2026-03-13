@@ -20,18 +20,6 @@ except Exception as e:
     ) from e
 
 
-<<<<<<< HEAD
-# --- configure output directory for preprocessed files ---
-here = os.path.dirname(os.path.abspath(__file__))      # …/src
-ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_era")
-os.makedirs(ecropsweatherdatadir, exist_ok=True)
-=======
-# # --- configure output directory for preprocessed files ---
-# here = os.path.dirname(os.path.abspath(__file__))      # …/src
-# ecropsweatherdatadir = os.path.join(os.path.dirname(here), "preprocessed_era")
-# os.makedirs(ecropsweatherdatadir, exist_ok=True)
->>>>>>> cbaa7e5 (Ignore plugin_env)
-
 weather_vars = ['tasmin', 'tasmax', 'pr']
 temp_res = 'day'
 

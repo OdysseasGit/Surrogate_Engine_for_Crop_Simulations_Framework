@@ -136,10 +136,7 @@ def make_var_order(ds_or_names, max_lag=5):
     return order
 
 
-<<<<<<< HEAD
-def feed_secs4m(year, experiment_name, filepaths, predictions_dir):
-    predictions_flpth = os.path.join(os.sep, predictions_dir, f"{year}_TWSO_SECS4M_{experiment_name}.nc")
-=======
+
 def feed_secs4m(year, experiment_name, filepaths, predictions_dir, preprocessed_dir):
     predictions_flpth = os.path.join(os.sep, predictions_dir, f"{year}_TWSO_SECS4M_{experiment_name}.nc")
     print("Feeding SECS4M:")
@@ -148,7 +145,6 @@ def feed_secs4m(year, experiment_name, filepaths, predictions_dir, preprocessed_
     print(f"filepaths: {filepaths}")
     print(f"predictions_dir: {predictions_dir}")
     print(f"preprocessed_dir: {preprocessed_dir}")
->>>>>>> cbaa7e5 (Ignore plugin_env)
 
     preprocessed_filepaths = [None, None, None]
     if experiment_name == 'era5':
