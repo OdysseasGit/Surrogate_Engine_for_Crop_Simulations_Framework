@@ -1,347 +1,144 @@
-# SECS4M Freva Plugin
+# SECS4M FREVA Plugin (ClimXtreme / DKRZ)
 
-Freva plugin wrapper for the **SECS4M** (Surrogate Engine for Crop Simulations for Maize) model.  
-It provides a reproducible way to run the SECS4M surrogate crop model inside the Freva framework using ERA5 and E-OBS input data.
+This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
 
-This repository contains:
+## What this plugin does
 
-- The Freva plugin definition (`Secs4MPlugin`)
-- The small runner script that reads a JSON config and calls the SECS4M pipeline
-- Helper scripts / Slurm templates to run the plugin on the DKRZ/XCES environment
+1. **Input selection via Solr facets**  
+   Users select `project`, `product`, `experiment`, and `year` (plus optional cache/output choices). The plugin resolves the required forcing files via `freva.databrowser(...)` (Solr-backed search).
+2. **Preprocessing into run cache**  
+   The plugin creates a preprocessing folder inside the FREVA cache and writes preprocessed forcing files there.
+3. **Model inference + postprocessing**  
+   Runs the SECS4M TensorFlow model, creates a NetCDF output, and adds CF-friendly metadata.
+4. **Index results back into the Databrowser**  
+   The plugin can ingest the produced NetCDF into Solr so results are searchable in the Databrowser.
 
----
-
-## Overview
-
-The plugin:
-
-1. Receives user parameters from Freva (year, experiment, input files, output directory).
-2. Writes a temporary JSON configuration file.
-3. Spawns a **local conda environment** (`plugin_env`) to run the SECS4M core.
-4. Calls `compute_secs4m.py`, which:
-   - Loads the JSON config.
-   - Calls `pipeline.feed_secs4m(...)` with the given year, experiment, input filepaths and output directory.
-5. Writes the model output (NetCDF) into the Freva-managed result directory.
-
-Typical use cases:
-
-- Run SECS4M for a single year using **ERA5** daily forcing.
-- Run SECS4M using **E-OBS** gridded observations as input.
-- Submit many years / experiments on a cluster using Slurm.
-
----
-
-## Repository Structure
-
-The key components are:
+## Repository layout
 
 - `secs4m_wrapper.py`  
-  Freva plugin wrapper. Defines the `Secs4MPlugin` class, parameter interface, environment setup, and call into the SECS4M core.
-
+  FREVA plugin wrapper (Solr facet parameters, databrowser file resolution, environment wiring, and output indexing).
 - `src/compute_secs4m.py`  
-  Small command-line script that:
-  - Reads a JSON config file.
-  - Extracts `year`, `experiment_name`, `filepaths`, `predictions_dir`.
-  - Calls `pipeline.feed_secs4m(...)` and prints the resulting output file.
+  Runner script: reads `out.json`, calls `pipeline.feed_secs4m(...)`, and writes back the produced output path.
+- `src/pipeline.py`  
+  The SECS4M pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
+- `src/module_guardrail_preprocess_era5_plugin.py`  
+  ERA5 preprocessing.
+- `src/module_guardrail_preprocess_eobs_plugin.py`  
+  E-OBS preprocessing.
+- `src/module_add_metadata_plugin.py`  
+  Adds global and variable-level metadata to output NetCDF.
+- `plugin-env.yml` + `Makefile`  
+  Reproducible conda/mamba environment build for `./plugin_env`.
+- `plugin-paths.yml`  
+  Absolute paths required by the pipeline (land-sea mask, XCES E-OBS reference file).
 
-- `pipeline.py`  
-  Provides the `feed_secs4m` function that runs the actual SECS4M pipeline (pre-processing, inference, post-processing).  
-  *(Not shown here in detail, but expected to live alongside `compute_secs4m.py`.)*
+## Inputs and Solr facet parameters (ClimXtreme portal dropdowns)
 
-- `plugin_env/`  
-  Local conda environment used by the plugin (Python, TensorFlow / PyTorch, xarray, etc.).  
-  This directory is *not* meant to be tracked by git.
+The portal (and CLI) expose Solr facets as dropdowns through `SolrField(...)` parameters in the wrapper:
 
-- `README.md`  
-  This file.
+- `year` (mandatory)
+- `project` (mandatory) — typically `reanalysis` (ERA5) or `observations` (E-OBS)
+- `product` (mandatory) — typically `reanalysis` (ERA5) or `grid` (E-OBS)
+- `experiment` (mandatory) — `era5` or `eobs`
+- `cachedir` (optional; default `$USER_CACHE_DIR`)
+- `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
+- `cacheclear` (optional; default `True`)
 
-Additional files/scripts (recommended):
+### Variable mapping
+The wrapper resolves different variable names depending on experiment:
 
-- `run_secs4m.slurm`  
-  Slurm batch script template to run the plugin on DKRZ with ERA5/E-OBS input.
-- `.gitignore`  
-  To avoid committing large data (NetCDF files, logs, envs, etc.).
+- **ERA5 (`experiment=era5`)**: `pr`, `tasmax`, `tasmin`
+- **E-OBS (`experiment=eobs`)**: `rr`, `tx`, `tn`
 
----
+## Configuration file: `plugin-paths.yml`
 
-## Freva Plugin Interface
+`pipeline.py` and the E-OBS preprocessing module read `plugin-paths.yml` to locate:
 
-The plugin is implemented as:
+- `lsm`: land-sea mask NetCDF (used for masking output)
+- `eobs_xces`: reference E-OBS file (defines the spatial window for cropping)
 
-```python
-class Secs4MPlugin(plugin.PluginAbstract):
-    """Freva wrapper for the SECS4M pipeline (using local conda env)."""
-```
 
-### Parameters
+## Building the runtime environment (`plugin_env`)
 
-Defined via `__parameters__`:
+The compute step runs inside a local environment located at `./plugin_env` (relative to the wrapper). The wrapper prepends `plugin_env/bin` to `PATH` and `plugin_env/lib` to `LD_LIBRARY_PATH` before calling the compute script.
 
-- `year` (`Integer`, mandatory)  
-  Year to emulate (e.g. `1995`).
+The environment spec is in `plugin-env.yml` (TensorFlow 2.7, numpy<1.24, xarray, netcdf4, cdo/python-cdo, pyyaml, etc.).
 
-- `experiment_name` (`String`, mandatory, default: `"era5"`)  
-  Name of the dataset/experiment, e.g.:
-  - `"era5"`
-  - `"eobs"`
+### Build with Makefile (mamba recommended)
 
-- `pr_file` (`File`, mandatory)  
-  Path to daily precipitation NetCDF (variable `pr`).
-
-- `tasmin_file` (`File`, mandatory)  
-  Path to daily minimum temperature NetCDF (`tasmin`).
-
-- `tasmax_file` (`File`, mandatory)  
-  Path to daily maximum temperature NetCDF (`tasmax`).
-
-- `outputdir` (`Directory`, mandatory, default: `$USER_OUTPUT_DIR`)  
-  Base output directory for the SECS4M result NetCDF.  
-  Freva will create a run-specific subdirectory inside this base (e.g. `.../predictions_era5/943678/`).
-
----
-
-## How It Works Internally
-
-1. **Freva → plugin**
-
-   Freva passes a `config_dict` to `Secs4MPlugin.run_tool(...)`, containing the values for the parameters above.
-
-2. **Plugin → JSON config**
-
-   The plugin collects:
-
-   - `year`
-   - `experiment_name`
-   - `filepaths = [pr_file, tasmin_file, tasmax_file]`
-   - `predictions_dir = outputdir`
-
-   and writes a temporary JSON file like:
-
-   ```json
-   {
-     "year": 2001,
-     "experiment_name": "era5",
-     "filepaths": [
-       "/path/to/pr.nc",
-       "/path/to/tasmin.nc",
-       "/path/to/tasmax.nc"
-     ],
-     "predictions_dir": "/base/outputdir/"
-   }
-   ```
-
-3. **Environment setup**
-
-   The plugin constructs a local environment:
-
-   - Locates `plugin_env` next to the wrapper.
-   - Prepends `plugin_env/bin` to `PATH` so that `python` refers to the local env.
-   - Prepends `plugin_env/lib` to `LD_LIBRARY_PATH` so compiled libs (e.g. TF) are found.
-
-4. **Call SECS4M core**
-
-   The plugin then runs:
-
-   ```bash
-   python src/compute_secs4m.py /path/to/tmp_config.json
-   ```
-
-5. **SECS4M pipeline**
-
-   `compute_secs4m.py`:
-
-   - Loads the JSON.
-   - Calls `feed_secs4m(...)`.
-   - Prints the location of the created result file.
-
-6. **Freva output**
-
-   Finally, the plugin returns `self.prepare_output(outputdir)`, making the run’s result directory visible to Freva’s result browser.
-
----
-
-## Environment & Dependencies
-
-This setup assumes a Freva-enabled environment (e.g. DKRZ with XCES modules). Typical usage:
+From the plugin root:
 
 ```bash
-module load clint xces
+make            # create ./plugin_env from plugin-env.yml
+make env-update # update ./plugin_env from plugin-env.yml
+make clean      # remove ./plugin_env
 ```
 
-and a local conda env. 
-Exact package versions are project-specific and are documented in `plugin-env.yml`.
-The local environment is contructed using the dedicated Makefile
----
-
-## Freva Integration
-
-To make the plugin visible to Freva, set:
+If you do not have `mamba` available:
 
 ```bash
-export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
+make MAMBA=conda
 ```
 
-where:
+> Note: CDO must be available. The preprocessing modules raise a RuntimeError if `python-cdo`/CDO cannot be initialized.
 
-- `/path/to/SECS4M_PLUGIN` is the directory containing `secs4m_wrapper.py`.
-- `secs4m_wrapper` is the module name (filename without `.py`) which defines `Secs4MPlugin`.
+## Running via the ClimXtreme / FREVA portal
 
-You can then list the plugin via Freva:
+Once the plugin is registered in the ClimXtreme portal, users run it by selecting facet dropdowns:
 
+- Year
+- Project / Product / Experiment
+- (Optional) output/cache controls
+
+The portal will execute the plugin, show logs, and expose outputs. If output indexing is enabled in the wrapper, the produced NetCDF will become searchable via the Databrowser.
+
+## Running via CLI (for developers)
+
+### 1) Load the FREVA instance
 ```bash
-freva plugin Secs4MPlugin --help
+module load clint <freva_instance e.g. xces>
 ```
 
----
-
-## Usage Examples
-
-### 1. Command-line (ERA5)
-
-Interactive example:
-
+### 2) Register plugin for your shell (dev-mode)
 ```bash
-module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
-
-freva plugin Secs4MPlugin \
-  year=2001 \
-  experiment_name=era5 \
-  pr_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/pr/r1i1p1/pr_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
-  tasmin_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmin/r1i1p1/tasmin_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
-  tasmax_file=/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmax/r1i1p1/tasmax_day_reanalysis_era5_r1i1p1_20010101-20011231.nc \
-  outputdir=/path/to/SECS4M_PLUGIN/predictions_era5
+export EVALUATION_SYSTEM_PLUGINS="/abs/path/to/secs4m_wrapper.py,Secs4MPlugin"
+freva plugin -l
 ```
 
-Freva will create a run-specific subdirectory under `predictions_era5/` where the output NetCDF is stored.
-
-### 2. Command-line (E-OBS)
-
+### 3) Run (tool parameters are `key=value`)
+ERA5 example:
 ```bash
-module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
-
-freva plugin Secs4MPlugin \
-  year=2001 \
-  experiment_name=eobs \
-  pr_file=/path/to/EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  tasmin_file=/path/to/EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  tasmax_file=/path/to/EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc \
-  outputdir=/path/to/SECS4M_PLUGIN/predictions_eobs
+freva plugin Secs4MPlugin year=2001 project=reanalysis product=reanalysis experiment=era5
 ```
 
-(In this case the input files are full-period E-OBS datasets; `year` controls the simulation year to emulate.)
-
-### 3. Slurm Batch Example
-
-A typical Slurm script (`run_secs4m.slurm`) can look like:
-
+E-OBS example:
 ```bash
-#!/bin/bash
-#SBATCH --job-name=secs4m
-#SBATCH --time=02:00:00
-#SBATCH --partition=shared
-#SBATCH --account=bb1152
-#SBATCH --output=secs4m_%j.out
-#SBATCH --error=secs4m_%j.err
-
-set -eo pipefail
-
-YEAR=2001
-EXPERIMENT="era5"  # or "eobs"
-
-module load clint xces
-export EVALUATION_SYSTEM_PLUGINS=/path/to/SECS4M_PLUGIN,secs4m_wrapper
-
-# Choose input files based on experiment
-if [[ "${EXPERIMENT}" == "era5" ]]; then
-  PR_FILE="/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/pr/r1i1p1/pr_day_reanalysis_era5_r1i1p1_${YEAR}0101-${YEAR}1231.nc"
-  TASMIN_FILE="/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmin/r1i1p1/tasmin_day_reanalysis_era5_r1i1p1_${YEAR}0101-${YEAR}1231.nc"
-  TASMAX_FILE="/work/bm1159/XCES/data4xces/reanalysis/reanalysis/ECMWF/IFS/ERA5/day/atmos/tasmax/r1i1p1/tasmax_day_reanalysis_era5_r1i1p1_${YEAR}0101-${YEAR}1231.nc"
-elif [[ "${EXPERIMENT}" == "eobs" ]]; then
-  PR_FILE="/path/to//EOBS/rr_ens_mean_0.25deg_reg_v31.0e_T12.nc"
-  TASMIN_FILE="/path/to//EOBS/tn_ens_mean_0.25deg_reg_v31.0e_T12.nc"
-  TASMAX_FILE="/path/to//EOBS/tx_ens_mean_0.25deg_reg_v31.0e_T12.nc"
-else
-  echo "Unsupported EXPERIMENT='${EXPERIMENT}'" >&2
-  exit 1
-fi
-
-OUT_BASE="/path/to//SECS4M_PLUGIN"
-OUTPUTDIR="${OUT_BASE}/predictions_${EXPERIMENT}"
-
-freva plugin Secs4MPlugin \
-  year="${YEAR}" \
-  experiment_name="${EXPERIMENT}" \
-  pr_file="${PR_FILE}" \
-  tasmin_file="${TASMIN_FILE}" \
-  tasmax_file="${TASMAX_FILE}" \
-  outputdir="${OUTPUTDIR}"
+freva plugin Secs4MPlugin year=2001 project=observations product=grid experiment=eobs
 ```
 
-Submit with:
+## Output products and Databrowser indexing
 
-```bash
-sbatch run_secs4m.slurm
-```
+The pipeline produces one NetCDF per run, typically:
+`<outputdir>/<year>_TWSO_SECS4M_<experiment>.nc`
 
----
+The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`) and can call `add_output_to_databrowser(...)` to index the result in Solr.
 
-## Output
+### How outputs appear in Solr
+When indexing via `add_output_to_databrowser`, FREVA enforces:
+- **project**: `user-<unix_user>` (e.g. `user-b381971`)
+- **realm**: the plugin name (derived from the wrapper class name)
+- **version**: derived from the FREVA history rowid
+- **product**: constructed as `<input_project>.<product_arg>`
 
-Each Freva run produces:
-
-- A run-specific directory under `outputdir`, typically named by an internal Freva run ID (e.g. `943678/`).
-- One or more NetCDF files containing SECS4M output (e.g. total weight of storage organs / yield and related fields).
-
-The plugin does not impose a specific filename pattern; the SECS4M pipeline determines the final output filenames.
-
----
-
-## .gitignore Recommendations
-
-To keep the repository lightweight, you should ignore:
-
-- Local conda env:
-  - `plugin_env/`
-- Python artefacts:
-  - `__pycache__/`, `*.pyc`
-- Logs:
-  - `logs/`, `*.out`, `*.err`
-- Data / outputs:
-  - `predictions_*/`
-  - `*.nc`
-
-Example `.gitignore` snippet:
-
-```gitignore
-plugin_env/
-__pycache__/
-*.pyc
-logs/
-*.out
-*.err
-predictions_*/
-*.nc
-```
-
----
+In the current wrapper, `product_arg` is set to `secs4m_<experiment>` so you will see products like:
+- `reanalysis.secs4m_era5`
+- `observations.secs4m_eobs`
 
 ## License
 
-In NetCDF metadata, the project uses:
-
-> GPL-3.0-or-later; see https://opensource.org/licenses/GPL-3.0
-
-Unless otherwise stated, this repository is intended to be distributed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**.
-
----
+The NetCDF metadata writes `GPL-3.0-or-later`. See `module_add_metadata_plugin.py` for the exact metadata template.
 
 ## Contact
 
-Plugin developer:
-
-- **Odysseas Vlachopoulos**  
-- Email: `odysseas.vlachopoulos@zeu.uni-giessen.de`
-
-For questions about the Freva integration, SECS4M pipeline, or running the plugin on DKRZ/XCES, please use the project’s issue tracker in this GitLab repository.
+**Odysseas Vlachopoulos**  
+odysseas.vlachopoulos@zeu.uni-giessen.de
