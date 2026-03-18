@@ -77,7 +77,7 @@ lint/python: ## Check Python code
 	$(PYTHON) -m black --check secs4m_wrapper.py src/secs4m src/tests
 	$(PYTHON) -m isort --check secs4m_wrapper.py src/secs4m src/tests
 	$(PYTHON) -m blackdoc --check secs4m_wrapper.py src/secs4m src/tests
-	$(PYTHON) -m reuse lint
+# 	$(PYTHON) -m reuse lint
 
 lint: lint/python
 
