@@ -106,7 +106,7 @@ To integrate SECS4M into your Freva instance, follow these steps:
     Navigate to the appropriate directory and clone the repository using the following commands:
 
     ```bash
-    cd <project-dir>
+    cd <project-dir>/plugins
     git clone https://gitlab.dkrz.de/freva/plugins4freva/secs4m.git
     ```
 
@@ -134,7 +134,6 @@ To integrate SECS4M into your Freva instance, follow these steps:
     ```bash
     cd secs4m
     make env
-    conda activate plugin_env
     ```
 
     The compute step runs inside a local environment located at `./plugin_env` (relative
@@ -182,7 +181,6 @@ gitlab, install the tool and make your changes:
 git clone https://gitlab.dkrz.de/freva/plugins4freva/secs4m.git
 cd secs4m
 make env
-conda activate plugin_env
 ```
 
 More detailed installation instructions my be found in the [docs](https://secs4m.readthedocs.io/en/latest/installation.html).
