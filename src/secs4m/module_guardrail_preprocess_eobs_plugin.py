@@ -9,7 +9,9 @@
     2. Shift the time coordinate by +12 hours.
     3. Return the preprocessed filepaths.
 """
-import os, re
+import os
+import re
+
 import numpy as np
 import xarray as xr
 import yaml
@@ -25,6 +27,7 @@ paths = cfg_paths["paths"]
 # --- CDO setup ---
 try:
     from cdo import Cdo
+
     cdo = Cdo()
 except Exception as e:
     raise RuntimeError(
@@ -33,10 +36,10 @@ except Exception as e:
     ) from e
 
 
-weather_vars = ['tn', 'tx', 'rr']  # rr is pr
+weather_vars = ["tn", "tx", "rr"]  # rr is pr
 
 # The xces eobs have a fixed spatial window: crop the 0.25deg EOBS accordingly
-eobs_xces_filepath = paths['eobs_xces']
+eobs_xces_filepath = paths["eobs_xces"]
 
 
 def matches_any_var(text: str, vars_filter) -> bool:
@@ -46,7 +49,7 @@ def matches_any_var(text: str, vars_filter) -> bool:
     """
     low = (text or "").lower()
     for v in vars_filter or []:
-        pat = rf'(?<![A-Za-z0-9]){re.escape(v.lower())}(?![A-Za-z0-9])'
+        pat = rf"(?<![A-Za-z0-9]){re.escape(v.lower())}(?![A-Za-z0-9])"
         if re.search(pat, low):
             return True
     return False
@@ -60,12 +63,12 @@ def _get_reference_coords(nc_path: str) -> str:
     """
     ds = xr.open_dataset(nc_path)
     try:
-        lon = ds['lon']
-        lat = ds['lat']
-        lon_min = float(lon.min())
-        lon_max = float(lon.max())
-        lat_min = float(lat.min())
-        lat_max = float(lat.max())
+        lon = ds["lon"]
+        lat = ds["lat"]
+        lon_min = float(lon.min())  # -24.950139509199627
+        lon_max = float(lon.max())  # 45.44986020916373
+        lat_min = float(lat.min())  # 25.049860609898175
+        lat_max = float(lat.max())  # 71.44986046288173
     finally:
         ds.close()
     return f"{lon_min},{lon_max},{lat_min},{lat_max}"
@@ -82,8 +85,8 @@ def _shift_time_by_12h(nc_path: str) -> None:
     """
     ds = xr.open_dataset(nc_path)
     try:
-        if 'time' in ds.coords:
-            ds = ds.assign_coords(time=ds['time'] + np.timedelta64(12, 'h'))
+        if "time" in ds.coords:
+            ds = ds.assign_coords(time=ds["time"] + np.timedelta64(12, "h"))
             tmp = nc_path + ".tmp"
             ds.to_netcdf(tmp)
             ds.close()
@@ -114,14 +117,14 @@ def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
     str
         Output filepath (may be empty string if not matched).
     """
-    outfile = ''
+    outfile = ""
 
     # Must match one of the requested variables, if provided
     if vars_filter is None or matches_any_var(flpth, vars_filter):
         outfile = os.path.join(
             os.sep,
             preprocessed_dir,
-            os.path.basename(flpth).split('.nc')[0] + '_prepr.nc'
+            os.path.basename(flpth).split(".nc")[0] + "_prepr.nc",
         )
 
         if not os.path.exists(outfile):
@@ -135,7 +138,9 @@ def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
     return outfile
 
 
-def run_preprocessing_eobs(eobs_filepaths, preprocessed_dir, vars_filter=weather_vars):
+def run_preprocessing_eobs(
+    eobs_filepaths, preprocessed_dir, vars_filter=weather_vars
+):
     """
     Main entry point to be called from another script.
 
@@ -156,7 +161,9 @@ def run_preprocessing_eobs(eobs_filepaths, preprocessed_dir, vars_filter=weather
 
     for filepath in eobs_filepaths:
         print(f"\n=== Processing {filepath} ===")
-        out = crop_eobs(str(filepath), preprocessed_dir, vars_filter=vars_filter)
+        out = crop_eobs(
+            str(filepath), preprocessed_dir, vars_filter=vars_filter
+        )
 
         if out:
             status = "created_or_exists" if os.path.exists(out) else "unknown"
@@ -175,4 +182,3 @@ def run_preprocessing_eobs(eobs_filepaths, preprocessed_dir, vars_filter=weather
 
     # Return only the output filepaths, in order
     return [r["outfile"] for r in results]
-

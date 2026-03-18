@@ -1,0 +1,2 @@
+sphinx-design
+git+https://codebase.helmholtz.cloud/hcdc/hereon-netcdf/sphinxext.git

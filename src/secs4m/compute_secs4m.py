@@ -7,6 +7,7 @@
 """
 import json
 import sys
+
 from pipeline import feed_secs4m
 
 
@@ -34,6 +35,7 @@ def main(config_path: str) -> None:
     if result_filepath:
         with open(result_filepath, "w") as f:
             f.write(result_file.strip() + "\n")
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

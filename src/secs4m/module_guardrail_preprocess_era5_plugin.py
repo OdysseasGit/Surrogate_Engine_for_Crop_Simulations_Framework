@@ -6,13 +6,15 @@
 # Description:
     Preprocess ERA5 weather files (tasmin, tasmax, pr) to a fixed lon/lat box
     and return the preprocessed filepaths.
-    
+
 """
-import os, re
+import os
+import re
 
 # --- CDO setup ---
 try:
     from cdo import Cdo
+
     cdo = Cdo()
 except Exception as e:
     raise RuntimeError(
@@ -20,8 +22,8 @@ except Exception as e:
     ) from e
 
 
-weather_vars = ['tasmin', 'tasmax', 'pr']
-temp_res = 'day'
+weather_vars = ["tasmin", "tasmax", "pr"]
+temp_res = "day"
 
 
 def matches_any_var(text: str, vars_filter) -> bool:
@@ -31,7 +33,7 @@ def matches_any_var(text: str, vars_filter) -> bool:
     """
     low = (text or "").lower()
     for v in vars_filter or []:
-        pat = rf'(?<![A-Za-z0-9]){re.escape(v.lower())}(?![A-Za-z0-9])'
+        pat = rf"(?<![A-Za-z0-9]){re.escape(v.lower())}(?![A-Za-z0-9])"
         if re.search(pat, low):
             return True
     return False
@@ -39,14 +41,16 @@ def matches_any_var(text: str, vars_filter) -> bool:
 
 # Cut the files to the specific extent, now with vars_filter support ---
 def crop_era(flpth, year, preprocessed_dir, vars_filter=weather_vars):
-    outfile = ''
-    coords = "-20,67,25,80"
+    outfile = ""
+    coords = "-20,67,25,80"  # roughly Europe
     # Must match year *and* one of the requested variables, if provided
-    if ('_' + str(year)) in flpth and (vars_filter is None or matches_any_var(flpth, vars_filter)):
+    if ("_" + str(year)) in flpth and (
+        vars_filter is None or matches_any_var(flpth, vars_filter)
+    ):
         outfile = os.path.join(
             os.sep,
             preprocessed_dir,
-            os.path.basename(flpth).split('.nc')[0] + '_prepr.nc'
+            os.path.basename(flpth).split(".nc")[0] + "_prepr.nc",
         )
         if not os.path.exists(outfile):
             cdo.sellonlatbox(str(coords), input=flpth, output=outfile)
@@ -64,7 +68,7 @@ def common_year_from_filepaths(paths):
         raise ValueError("No filepaths provided.")
 
     years = []
-    rx = re.compile(r'(\d{8})-(\d{8})')
+    rx = re.compile(r"(\d{8})-(\d{8})")
 
     for p in paths:
         m = rx.search(os.path.basename(p))
@@ -83,7 +87,9 @@ def common_year_from_filepaths(paths):
     return years[0]
 
 
-def run_preprocessing_era(reanalysis_filepaths, preprocessed_dir, vars_filter=weather_vars):
+def run_preprocessing_era(
+    reanalysis_filepaths, preprocessed_dir, vars_filter=weather_vars
+):
     """
     Main entry point to be called from another script.
 
@@ -103,23 +109,26 @@ def run_preprocessing_era(reanalysis_filepaths, preprocessed_dir, vars_filter=we
     results = []  # collect a simple log of what happened
 
     year = common_year_from_filepaths(reanalysis_filepaths)
-    print(year)  
+    print(year)
 
     for filepath in reanalysis_filepaths:
         print(f"\n=== Processing {filepath} ===")
-        out = crop_era(str(filepath), year, preprocessed_dir, vars_filter=vars_filter)
+        out = crop_era(
+            str(filepath), year, preprocessed_dir, vars_filter=vars_filter
+        )
         if out:
             status = "created_or_exists" if os.path.exists(out) else "unknown"
         else:
             status = "no_match_in_database"
-        results.append({
-            "filepath": filepath,
-            "year": year,
-            "outfile": out,
-            "status": status,
-        })
+        results.append(
+            {
+                "filepath": filepath,
+                "year": year,
+                "outfile": out,
+                "status": status,
+            }
+        )
 
     print("\nDone.")
     # Return only the output filepaths, in order
     return [r["outfile"] for r in results]
-

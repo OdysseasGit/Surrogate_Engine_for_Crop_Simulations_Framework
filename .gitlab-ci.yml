@@ -1,0 +1,243 @@
+
+
+stages:
+  - lint
+  - test
+  - pages
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+lint:
+  stage: lint
+  tags:
+    - conda
+  before_script:
+      - apt-get update && apt-get install -y make
+  script:
+      - make venv-install
+      - make lint
+
+# .config_freva: &config_freva
+#   image: ghcr.io/freva-clint/freva-dev:latest
+#   tags:
+#     - docker-any-image
+#   before_script:
+#     #####################################################
+#     # PLEASE DON'T CHANGE THIS SECTION
+#     #
+#     # Basically this is the place where you can install
+#     # the dependencies for your plugin.
+#     #####################################################
+#     - conda install --override-channels --channel conda-forge curl -y
+#     - curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
+#     - eval "$(bin/micromamba shell hook --shell bash)"
+#     - echo 'eval "$(bin/micromamba shell hook --shell bash)"' >> ~/.bashrc
+#     - make micromamba-dep-install
+#     - micromamba activate ./plugin_env
+#     - micromamba install --override-channels --channel conda-forge -y python=3.12 pandoc graphviz wget zip git git-lfs jq freva mysql-common=8.3.0 mysql-libs=8.3.0 freva-rest-server mongodb=6.0.16 freva-client
+#     - pip install .[test]
+#     - pip install pytest
+#     - git lfs install
+#     # ensure freva is up
+#     - freva --version
+#     # ensure freva-nextgen is installed
+#     - freva-rest-server --version
+#     - freva-client --version
+#     # MongoDB
+#     - mkdir -p /home/freva/mongodb-data
+#     - mongod --dbpath /home/freva/mongodb-data --port 27017 --bind_ip 127.0.0.1 --fork --logpath /tmp/mongod.log
+#     # REST API
+#     - API_MONGO_HOST=127.0.0.1:27017 freva-rest-server --port 7777 -s databrowser -s zarr-stream > /tmp/freva-rest.log 2>&1 &
+#     # ensure freva-rest is up and running
+#     - for i in $(seq 1 60); do if [ "$(curl -fs http://localhost:7777/api/freva-nextgen/ping 2>/dev/null)" = '{"ping":"pong"}' ]; then break; else sleep 2; fi; done; [ "$(curl -fs http://localhost:7777/api/freva-nextgen/ping 2>/dev/null)" = '{"ping":"pong"}' ] || { echo "Oops! something went wrong, I have to red your CI 🥊"; exit 1; }
+#     - echo "API is running, you are good to go 🕊️"
+#     - freva-client databrowser metadata-search --host localhost:7777
+#     # configure the freva plugin
+#     - export EVALUATION_SYSTEM_CONFIG_FILE=$CI_PROJECT_DIR/plugin_env/freva/evaluation_system.conf
+#     # installing metadata crawler
+#     - micromamba run -p ./plugin_env python -m pip install -U metadata-crawler
+#     #####################################################
+
+# func-test:
+#   <<: *config_freva
+#   stage: test
+#   script:
+#     #####################################################
+#     # The place you add your data in data-browser using
+#     # data crawler. In this sample example, we are adding the
+#     # nukleus-kit dataset (sample-data.tar.xz) to the
+#     # data-browser
+#     #####################################################
+#     - cd /home/freva
+#     - tar -xJvf $CI_PROJECT_DIR/data/sample-data.tar.xz work/
+#     - cd $CI_PROJECT_DIR
+#     - export SCRATCH=/tmp
+#     - make prepare-freva
+#     # crawling and indexing sample data
+#     - metadata-crawler add $CI_PROJECT_DIR/plugin_env/freva/cat.yaml -c $CI_PROJECT_DIR/data/drs_config.toml -ds custom-cmip6
+#     - metadata-crawler solr index $CI_PROJECT_DIR/plugin_env/freva/cat.yaml --server localhost:8983
+#     # ensure if the data has been ingested and also the client can talk with
+#     # server
+#     - freva-client databrowser data-search --host localhost:7777
+#     - freva-client databrowser metadata-search --host localhost:7777
+#     #####################################################
+#     # Where you plug your plugin into the Freva evaluation
+#     # system
+#     #####################################################
+#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
+#     # to ensure that the plugin is correctly configured
+#     - freva-plugin --list
+#     # main command to run the plugin as you would do in the Freva evaluation system
+#     - freva-plugin secs4m -vvv
+
+
+#     - mkdir -p build/func_test # DON'T CHANGE THIS LINE
+#     - FREVA_JOB_ID=$(ls plugin_env/freva_output/freva/freva/output/secs4m/ | head -n 1) # DON'T CHANGE THIS LINE
+#     - cd plugin_env/freva_output/freva/freva/output/secs4m/$FREVA_JOB_ID # DON'T CHANGE THIS LINE
+
+#     #####################################################
+#     # Here is the place where you can add your functional
+#     # testing output-page
+#     #####################################################
+#     - |
+#       echo "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>secs4m</title><style>body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;line-height:1.6;max-width:800px;margin:2rem auto;padding:0 1rem;color:#333;background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);min-height:100vh}.content{background:white;padding:2rem;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);margin:2rem 0}.warning{background-color:#fff3cd;border-left:5px solid #ffc107;padding:1rem;margin:1rem 0;border-radius:4px}.download-link{display:inline-flex;align-items:center;gap:8px;background-color:#007bff;color:white;padding:0.75rem 1.5rem;text-decoration:none;border-radius:4px;margin:1rem 0;font-weight:500;box-shadow:0 2px 4px rgba(0,0,0,0.1);transition:all 0.2s ease}.download-link:hover{background-color:#0056b3;transform:translateY(-1px);box-shadow:0 4px 6px rgba(0,0,0,0.1)}.download-icon{width:16px;height:16px;fill:currentColor}h1,h2,h3{color:#2c3e50;margin:0 0 1rem 0}h1{font-size:2rem;border-bottom:2px solid #eee;padding-bottom:0.5rem}h2{font-size:1.5rem;margin-top:2rem}h3{font-size:1.1rem;color:#856404;font-weight:500}</style></head><body><div class=\"content\">" > index.html
+#     - echo "<h1>secs4m:</h1>" >> index.html
+#     - echo "<div class=\"warning\"><h3>WARNING - This is designed to only demonestrate how the functional testing pipeline works. You can change it with your own desired configuration</h3></div>" >> index.html
+#     - echo "<h2>Sample Results:</h2>" >> index.html
+#     - echo "<a href=\"mean.nc\" class=\"download-link\"><svg class=\"download-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z\"/></svg>Download the average data data</a>" >> index.html
+#     - echo "</div></body></html>" >> index.html
+#     - cp /tmp/secs4m/*/error.log $CI_PROJECT_DIR/build/func_test/ || echo "You are error free! Good to go ..."
+#     - cp /tmp/secs4m/*/config.json $CI_PROJECT_DIR/build/func_test/ || echo "How did you wrap it that I don't see your config!"
+#     - cp -r * $CI_PROJECT_DIR/build/func_test # DON'T CHANGE THIS LINE
+
+#   artifacts:
+#     when: always
+#     paths:
+#       - build/func_test
+# prod-test:
+#   id_tokens:
+#     SITE_ID_TOKEN:
+#       aud: https://gitlab.dkrz.de
+#   tags:
+#     - levante
+#   variables:
+#     ACCOUNT: bm1159
+#     #####################################################
+#     # The following parameters are for the scheduler
+#     # If you need to change the scheduler parameters,
+#     # to fit your needs please change the following
+#     #####################################################
+#     SCHEDULER_PARAMETERS: "--account=$ACCOUNT --partition=shared --mem=16G"
+#   script:
+#     #####################################################
+#     # This is how you can run your plugin in the production
+#     # environment.
+#     # REPLACE THE FOLLOWING LINES WITH YOUR OWN CONFIGURATION
+#     #####################################################
+
+#     - module load clint regiklim-ces
+#     - curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
+#     - eval "$(bin/micromamba shell hook --shell bash)"
+#     - make micromamba-dep-install
+#     - micromamba activate ./plugin_env
+#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
+#     - freva-plugin --list
+#     - freva-plugin secs4m caption="secs4m production test from CI piepline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
+#     #####################################################
+
+#     - export PROJECT_DIR=/work/$ACCOUNT/regiklim-work/$GITLAB_USER_LOGIN/regiklim-ces/output/secs4m # CHANGE THIS LINE TO YOUR OWN PROJECT DIRECTORY
+#     - FREVA_JOB_ID=$(ls -t $PROJECT_DIR | head -n 1) # DON'T CHANGE THIS LINE
+#     - export JOB_URL=https://www-regiklim.dkrz.de/history/$FREVA_JOB_ID/results/ # CHANGE THIS LINE TO YOUR OWN PROJECT URL
+#     #####################################################
+#     # PLEASE DON'T CHANGE THE FOLLOWING LINES
+#     #
+#     # This part is basically designed to redirect the
+#     # user to the Freva evaluation system.
+#     #####################################################
+#     - mkdir -p build/prod_test
+#     - cd $PROJECT_DIR/$FREVA_JOB_ID
+#     - echo "<!DOCTYPE html><html><head>" >> index.html
+#     - echo "<meta http-equiv=\"refresh\" content=\"0; url=$JOB_URL\">" >> index.html
+#     - echo "<title>Redirecting...</title>" >> index.html
+#     - echo "</head><body>" >> index.html
+#     - echo "<p>If you are not redirected, <a href=\"$JOB_URL\">click here</a>.</p>" >> index.html
+#     - echo "</body></html>" >> index.html
+#     - cp -r * $CI_PROJECT_DIR/build/prod_test
+#   artifacts:
+#     when: always
+#     paths:
+#       - build/prod_test
+
+# unit-test:
+#   stage: test
+#   tags:
+#     - conda
+#   before_script:
+#     - apt-get update -y && apt-get install -y make
+#     - make env
+#     - conda init
+#     - source ~/.bashrc
+#     - source /opt/conda/etc/profile.d/conda.sh
+#     - export PATH="$CI_PROJECT_DIR/plugin_env/bin:$PATH"
+#     - conda activate ./plugin_env
+#     - pip install .[testsite]
+#     - conda config --add channels conda-forge
+#     - conda config --set channel_priority strict
+#     - conda install -y freva
+#     # ensure freva is up
+#     - freva --version
+#     # configure the freva plugin
+#     - export EVALUATION_SYSTEM_CONFIG_FILE=$CI_PROJECT_DIR/plugin_env/freva/evaluation_system.conf
+#     - export EVALUATION_SYSTEM_CONFIG_DIR=$CI_PROJECT_DIR/plugin_env/freva/
+#   script:
+#     - make test
+#     - make coverage
+#   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+#   artifacts:
+#     when: always
+#     paths:
+#       - htmlcov
+
+test-docs:
+  stage: test
+  tags:
+    - conda
+  before_script:
+      - apt-get update && apt-get install -y make
+  script:
+    - make venv-install
+    - make test-docs
+  artifacts:
+    paths:
+    - docs/_build
+
+
+pages:
+  stage: pages
+  tags:
+    - sphinx
+  needs:
+    - test-docs
+    # - func-test
+    # - prod-test
+    # - unit-test
+  script:
+    - mkdir -p public/docs
+    - cp -r docs/_build/html/* public/docs/
+    # - mkdir -p public/func_test
+    # - cp -r build/func_test/* public/func_test/
+    # - mkdir -p public/htmlcov
+    # - cp -r htmlcov/* public/htmlcov/
+    # - mkdir -p public/prod_test
+    # - cp -r build/prod_test/* public/prod_test/
+  artifacts:
+    paths:
+    - public
+  only:
+  - main
+  - master

@@ -5,43 +5,69 @@
 # Project: SECS4M FREVA PLUGIN
 
 """
-import os
-from shutil import rmtree
+
+######################################################
+# import commonly used libraries. You can add/remove
+# libraries as needed
+######################################################
+
 import json
-from pathlib import Path
+import os
+import subprocess
+import sys
+from shutil import rmtree
+from typing import List, Optional
 
-from tempfile import NamedTemporaryFile
-
-import freva
-from evaluation_system.api import plugin, parameters
+from evaluation_system.api import plugin
 from evaluation_system.api.parameters import (
-    ParameterDictionary as ParamDict,
-    SolrField,
     Bool,
-    String,
-    Integer,
-    SelectField,
-    Directory,
     CacheDirectory,
-    File,
+    Directory,
+    Integer,
 )
+from evaluation_system.api.parameters import ParameterDictionary as ParamDict
+from evaluation_system.api.parameters import SolrField
+from evaluation_system.misc import logger
+from evaluation_system.model.user import User
+from freva_client import databrowser
 
-class Secs4MPlugin(plugin.PluginAbstract):
-    """Freva wrapper for the SECS4M pipeline (using local conda env)."""
 
+class Secs4M(plugin.PluginAbstract):
+    ######################################################
+    # Define the details for the plugin
+    ######################################################
+
+    # [MANDATORY]: Version of the secs4m plugin (major, minor, patch) * Mandatory
+    __version__ = (2603, 0, 0)
+    # [MANDATORY]: Short Description of the secs4m plugin * Mandatory
+    __short_description__: str = (
+        "Run SECS4M surrogate model on ERA5/E-OBS inputs."
+    )
+    # [OPTIONAL]: category this plugin belongs to
+    __category__: Optional[str] = "extremes"
+    # [OPTIONAL]: tags, that are the plugin can be described with and found by
+    __tags__: Optional[List[str]] = [
+        "crops",
+        "secs4m",
+        "precipitation",
+        "temperature",
+    ]
+    # [OPTIONAL]: author of the plugin
     tool_developer = {
         "name": "Odysseas Vlachopoulos",
         "email": "odysseas.vlachopoulos@zeu.uni-giessen.de",
     }
-
-    __short_description__ = "Run SECS4M surrogate model on ERA5/E-OBS inputs."
-    __version__ = (1, 0, 0)
-
-    __long_description__ = (
+    # [OPTIONAL]: long description of the author of the plugin
+    __long_description__: Optional[str] = (
         "Freva plugin wrapper for the SECS4M crop model surrogate. "
         "It writes a JSON config and executes the SECS4M core "
         "inside a local conda environment (plugin_env)."
     )
+
+    ######################################################
+    # [MANDATORY]: Define the parameters for the plugin.
+    # REPLACE THE PARAMETERS WITH YOUR OWN PARAMETERS
+    ######################################################
 
     __parameters__ = ParamDict(
         Integer(
@@ -68,7 +94,7 @@ class Secs4MPlugin(plugin.PluginAbstract):
             predefined_facets={
                 "time_frequency": ["1day"],
                 "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
-                "experiment": ["eobs", "era5"],                
+                "experiment": ["eobs", "era5"],
             },
         ),
         SolrField(
@@ -79,7 +105,7 @@ class Secs4MPlugin(plugin.PluginAbstract):
             predefined_facets={
                 "time_frequency": ["1day"],
                 "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
-                "experiment": ["eobs", "era5"],                
+                "experiment": ["eobs", "era5"],
             },
         ),
         CacheDirectory(
@@ -100,15 +126,20 @@ class Secs4MPlugin(plugin.PluginAbstract):
     )
 
     def find_files(self, config_dict):
-        # find_files uses SolrFields in config_dict
-        # freva databrowser is used with search keys and values of config_dict
-        # files found by databrowser are stored in config_dict for later usage
-        # ###
-        search_keys = (
-            "project",
-            "product",
-            "experiment"
-        )
+        """
+        Find the files for the given parameters and store them in the config_dict.
+
+        The function takes the config_dict as an argument and adds the file paths for
+        the given parameters to it.
+
+        Parameters:
+            config_dict (dict): A dictionary containing the parameters for the file
+                                search.
+
+        Returns:
+            None
+        """
+        search_keys = ("project", "product", "experiment")
         search_args = {key: config_dict[key] for key in search_keys}
         search_args["time_frequency"] = "1day"
 
@@ -120,9 +151,176 @@ class Secs4MPlugin(plugin.PluginAbstract):
         yearstr = str(config_dict["year"])
         timeperiod = yearstr + " to " + yearstr
         for v in var:
-            config_dict[v+"_file"] = next(freva.databrowser(**search_args, variable=v, time=timeperiod, time_select="flexible"))
+            config_dict[v + "_file"] = next(
+                databrowser(
+                    **search_args,
+                    variable=v,
+                    time=timeperiod,
+                    time_select="flexible",
+                )
+            )
 
-    
+    def call_process(self, script, json_file, error_file, **kwargs) -> None:
+        """
+        Run a process with a given script, JSON configuration file, and error log file.
+
+        Args:
+            script (str): Path to the script to be executed.
+            json_file (Path): Path to the JSON configuration file.
+            error_file (Path): Path to the error log file.
+            **kwargs: Additional keyword arguments for subprocess.run.
+
+        Raises:
+            SystemExit: If the process fails.
+        """
+        try:
+            with error_file.open("w") as error_f:
+                logger.info(f"{script} {json_file}")
+                kwargs.setdefault("check", True)
+                kwargs.setdefault("stderr", error_f)
+                self.call(f"{script} {json_file}", **kwargs)
+        except subprocess.CalledProcessError:
+            logger.info(
+                f"\n\n----\nTraceback for run: {json_file.parent}/error.log\n----"
+            )
+            logger.error("Process failed %s", error_file.read_text())
+            raise SystemExit(1)
+
+    def prepare_html_output(self, path_output):
+        """
+        Prepare the HTML output for the plugin in
+        the result section.
+        """
+        result = subprocess.run(
+            ["ls", "-la", path_output], capture_output=True, text=True
+        )
+        ls_output = result.stdout
+        current_user = User()
+        css_styles = """                body {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    margin: 0;
+                    padding: 20px;
+                    line-height: 1.6;
+                    background-color: white;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    min-height: 100vh;
+                }
+                .info-text {
+                    font-size: 16px;
+                    max-width: 800px;
+                    margin: 0 auto 20px auto;
+                    color: #0c5460;
+                    background-color: #d1ecf1;
+                    border: 1px solid #bee5eb;
+                    padding: 20px;
+                    border-radius: 8px;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+                .terminal {
+                    background-color: #2d2d2d;
+                    border-radius: 8px;
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+                    width: 100%;
+                    max-width: 800px;
+                    overflow: hidden;
+                }
+                .terminal-header {
+                    background-color: #3d3d3d;
+                    padding: 10px;
+                    display: flex;
+                    align-items: center;
+                }
+                .terminal-buttons {
+                    display: flex;
+                    gap: 8px;
+                }
+                .terminal-button {
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 50%;
+                }
+                .terminal-button.close {background-color: #ff5f56;}
+                .terminal-button.minimize {background-color: #ffbd2e;}
+                .terminal-button.maximize {background-color: #27c93f;}
+                .terminal-title {
+                    color: #ababab;
+                    font-size: 14px;
+                    margin-left: 20px;
+                }
+                .terminal-body {
+                    padding: 20px;
+                    font-family: "Menlo", "Monaco", "Consolas", monospace;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    color: #fff;
+                    overflow-x: auto;
+                    -webkit-overflow-scrolling: touch;
+                }
+                .prompt {
+                    color: #98c379;
+                    margin-bottom: 10px;
+                    word-break: break-all;
+                }
+                .command {
+                    color: #61afef;
+                    margin-left: 8px;
+                }
+                .output {
+                    color: #abb2bf;
+                    white-space: pre-wrap;
+                    margin: 10px 0 20px 0;
+                }
+                @media (max-width: 480px) {
+                    body { padding: 10px; }
+                    .terminal-body { padding: 15px; }
+                }
+                """
+
+        html_content = f"""<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+            <style>
+                {css_styles}
+            </style>
+        </head>
+        <body>
+            <div class="info-text">
+                You can directly download the produced data from the link above or login to levante and and proceed with the exploration of the data.
+            </div>
+            <div class="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-buttons">
+                        <div class="terminal-button close"></div>
+                        <div class="terminal-button minimize"></div>
+                        <div class="terminal-button maximize"></div>
+                    </div>
+                    <span class="terminal-title">Terminal</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="prompt">
+                        local:~$ <span class="command">ssh {current_user.getName()}@levante.dkrz.de</span>
+                    </div>
+                    <div class="prompt">
+                        {current_user.getName()}@levante.dkrz.de:~$ <span class="command">cd {path_output}</span>
+                    </div>
+                    <div class="prompt">
+                        {current_user.getName()}@levante.dkrz.de:{path_output}$ <span class="command">ls -la {path_output}</span>
+                    </div>
+                    <div class="output">{ls_output}</div>
+                </div>
+            </div>
+        </body>
+        </html>"""
+
+        html_output_path = os.path.join(path_output, "02_view.html")
+        with open(html_output_path, "w") as f:
+            f.write(html_content)
+
     def run_tool(self, config_dict=None):
         if config_dict is None:
             config_dict = {}
@@ -152,7 +350,9 @@ class Secs4MPlugin(plugin.PluginAbstract):
         cachedir = os.path.abspath(os.path.expanduser(config_dict["cachedir"]))
         os.makedirs(cachedir, exist_ok=True)
 
-        preprocessed_dir = os.path.join(cachedir, "preprocessed", experiment_name)
+        preprocessed_dir = os.path.join(
+            cachedir, "preprocessed", experiment_name
+        )
         os.makedirs(preprocessed_dir, exist_ok=True)
 
         # This is NOT the result file. It's a tiny text file that will store the result file path.
@@ -186,18 +386,18 @@ class Secs4MPlugin(plugin.PluginAbstract):
         env["PATH"] = plugin_env_bin + os.pathsep + env.get("PATH", "")
 
         # Ensure plugin_env/lib is visible for compiled libs (TF, etc.)
-        env["LD_LIBRARY_PATH"] = plugin_env_lib + os.pathsep + env.get(
-            "LD_LIBRARY_PATH", ""
+        env["LD_LIBRARY_PATH"] = (
+            plugin_env_lib + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        compute_script = os.path.join(this_dir, "src", "compute_secs4m.py")
+        compute_script = os.path.join(
+            this_dir, "src", "secs4m", "compute_secs4m.py"
+        )
 
-        cmd = f"python {compute_script} {cfg_path}"
-        print(f"[Secs4MPlugin] Calling: {cmd}")
-        self.call(cmd, env=env)
-
-        # run compute
-        self.call(cmd, env=env)
+        print(
+            f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: python {compute_script} {cfg_path}"
+        )
+        self.call_process(compute_script, cfg_path, error_file, env=env)
 
         # read the produced result file path
         with open(result_filepath, "r") as f:
@@ -206,27 +406,40 @@ class Secs4MPlugin(plugin.PluginAbstract):
         if not result_file or not os.path.exists(result_file):
             raise RuntimeError(f"Result file missing: {result_file}")
 
-        # index into databrowser (Solr)
+        # index into databrowser (Solr), keep in mind:
+        # - real_project_name (in Solr): user-$USER # hardcoded
+        # - real_product_name: "{project}.{product}"
+        # - real_institute_name: {freva_instance_name} # hardcoded
+        # - real_realm_name: {plugin_name} # hardcoded
         self.add_output_to_databrowser(
             plugin_output=result_file,
             project=config_dict["project"],
-            product=f'secs4m_{experiment_name}',
+            product=f"secs4m_{experiment_name}",
             model="secs4m",
             ensemble=f"y{year}",
             time_frequency="1day",
             variable="TWSO",
-            experiment="Yields",#experiment_name,
+            experiment="Yields",
             index_data=True,
         )
-
 
         if config_dict["cacheclear"] is True:
             rmtree(cachedir)
         else:
             os.symlink(cachedir, outputdir / "cache")
 
+        self.prepare_html_output(config_dict["path_output"])
+
         return self.prepare_output(outputdir)
 
-    # Backward compatible name if the Freva instance still uses runTool:
-    def runTool(self, config_dict=None):
-        return self.run_tool(config_dict)
+
+if __name__ == "__main__":
+    try:
+        with open(sys.argv[1]) as f:
+            config_dict = json.load(f)
+    except IndexError:
+        raise ValueError(
+            "Usage: {} path_to_json_file.json".format(sys.argv[0])
+        )
+    secs4m = Secs4M()
+    secs4m.run_tool(config_dict)
