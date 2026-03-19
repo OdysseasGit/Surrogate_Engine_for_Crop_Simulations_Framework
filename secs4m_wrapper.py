@@ -196,9 +196,7 @@ class Secs4MPlugin(plugin.PluginAbstract):
         print(f"[Secs4MPlugin] Calling: {cmd}")
         self.call(cmd, env=env)
 
-        # run compute
-        self.call(cmd, env=env)
-
+        
         # read the produced result file path
         with open(result_filepath, "r") as f:
             result_file = f.read().strip()
