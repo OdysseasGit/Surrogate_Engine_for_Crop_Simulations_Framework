@@ -37,8 +37,8 @@ This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate c
 The portal (and CLI) expose Solr facets as dropdowns through `SolrField(...)` parameters in the wrapper:
 
 - `year` (mandatory)
-- `project` (mandatory) — typically `reanalysis` (ERA5) or `observations` (E-OBS)
-- `product` (mandatory) — typically `reanalysis` (ERA5) or `grid` (E-OBS)
+- `project` (mandatory) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
+- `product` (mandatory) —  `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory) — `era5` or `eobs`
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
@@ -113,7 +113,7 @@ freva plugin Secs4MPlugin year=2001 project=reanalysis product=reanalysis experi
 
 E-OBS example:
 ```bash
-freva plugin Secs4MPlugin year=2001 project=observations product=grid experiment=eobs
+freva plugin Secs4MPlugin year=2001 project=user-b381971 product=grid experiment=eobs
 ```
 
 ## Output products and Databrowser indexing
@@ -132,7 +132,7 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 
 In the current wrapper, `product_arg` is set to `secs4m_<experiment>` so you will see products like:
 - `reanalysis.secs4m_era5`
-- `observations.secs4m_eobs`
+- `user-b381971.secs4m_eobs`
 
 ## License
 
