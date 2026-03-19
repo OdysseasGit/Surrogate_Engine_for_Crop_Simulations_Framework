@@ -29,7 +29,7 @@ def main(config_path: str) -> None:
     )
     print(f"[compute_secs4m] result: {result_file}")
 
-    # NEW: persist result for the wrapper
+
     result_filepath = cfg.get("result_filepath")
     if result_filepath:
         with open(result_filepath, "w") as f:
