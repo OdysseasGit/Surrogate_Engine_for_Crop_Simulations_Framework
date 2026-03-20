@@ -298,7 +298,7 @@ class Secs4M(plugin.PluginAbstract):
         </head>
         <body>
             <div class="info-text">
-                You can directly download the produced data from the link above or login to levante and and proceed with the exploration of the data.
+                You can access the produced data login to levante as it follows:
             </div>
             <div class="terminal">
                 <div class="terminal-header">
@@ -436,9 +436,9 @@ class Secs4M(plugin.PluginAbstract):
         else:
             os.symlink(cachedir, outputdir / "cache")
 
-        self.prepare_html_output(config_dict["path_output"])
+        self.prepare_html_output(outputdir)
 
-        return self.prepare_output(outputdir)
+        return self.prepare_output(str(outputdir))
 
 
 if __name__ == "__main__":

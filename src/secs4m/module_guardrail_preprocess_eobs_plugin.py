@@ -22,7 +22,7 @@ import yaml
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(BASE_DIR)
-yml_path = os.path.join(parent_dir, "plugin-paths.yml")
+yml_path = os.path.join(parent_dir, "../plugin-paths.yml")
 with open(yml_path, "r") as f:
     cfg_paths = yaml.safe_load(f)
 paths = cfg_paths["paths"]
