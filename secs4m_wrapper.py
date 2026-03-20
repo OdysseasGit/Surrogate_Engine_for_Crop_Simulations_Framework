@@ -368,8 +368,8 @@ class Secs4M(plugin.PluginAbstract):
         payload = {
             "year": year,
             "experiment_name": experiment_name,
-            "filepaths": filepaths,
-            "predictions_dir": outputdir,
+            "filepaths": [str(path) for path in filepaths],
+            "predictions_dir": str(outputdir),
             "preprocessed_dir": str(preprocessed_dir),
             "result_filepath": str(result_filepath),
         }
