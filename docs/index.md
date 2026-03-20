@@ -19,19 +19,6 @@ covers input selection, preprocessing into the FREVA cache, model inference,
 NetCDF output generation, metadata enrichment, and optional indexing of the
 results back into the Databrowser.
 
-```{toctree}
----
-maxdepth: 2
-caption: "Contents:"
----
-background
-overview
-setup
-api
-license
-contributing
-```
-
 ## How to cite this software
 
 ```{eval-rst}
@@ -65,7 +52,21 @@ contributing
             :format: cff
 ```
 
-# License information
+```{toctree}
+---
+maxdepth: 1
+caption: "Contents:"
+---
+background
+overview
+setup
+api
+license
+contributing
+```
+
+
+<!-- # License information
 
 The source code of secs4m is licensed under proprietary.
 
@@ -76,4 +77,4 @@ under CC-BY-4.0.
 
 -   {ref}`genindex`
 -   {ref}`modindex`
--   {ref}`search`
+-   {ref}`search` -->
