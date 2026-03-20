@@ -2,18 +2,17 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""
+"""Compute SECS4M predictions from a JSON configuration file.
 
-# Title: Compute SECS4M predictions from a JSON configuration file
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
-
+This module reads the Freva wrapper-generated JSON payload, runs the SECS4M
+prediction pipeline, and writes the resulting output filepath back for the
+wrapper to consume.
 """
 import json
 import sys
 from typing import Any
 
-from pipeline import feed_secs4m
+from .pipeline import feed_secs4m
 
 
 def main(config_path: str) -> None:

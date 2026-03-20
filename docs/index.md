@@ -3,10 +3,6 @@ SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-secs4m documentation master file
-You can adapt this file completely to your liking, but it should at least
-contain the root `toctree` directive.
--->
 
 # Welcome to secs4m's documentation!
 
@@ -16,23 +12,12 @@ contain the root `toctree` directive.
 [![func-test](https://img.shields.io/badge/Functional-Test-brown.svg)](https://gitlab.dkrz.de)
 [![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://gitlab.dkrz.de)
 
-**secs4m**
-
-```{warning}
-
-This page has been automatically generated as has not yet been reviewed
-by the authors of secs4m! Stay tuned for
-updates and discuss with us at <https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m>
-```
-
-```{toctree}
----
-maxdepth: 2
-caption: "Contents:"
----
-api
-contributing
-```
+This repository contains a **FREVA plugin** that runs the **SECS4M**
+surrogate crop model for maize using **daily ERA5** or **daily E-OBS**
+forcing data selected from the **FREVA Databrowser (Solr)**. The workflow
+covers input selection, preprocessing into the FREVA cache, model inference,
+NetCDF output generation, metadata enrichment, and optional indexing of the
+results back into the Databrowser.
 
 ## How to cite this software
 
@@ -67,7 +52,21 @@ contributing
             :format: cff
 ```
 
-# License information
+```{toctree}
+---
+maxdepth: 1
+caption: "Contents:"
+---
+background
+overview
+setup
+api
+license
+contributing
+```
+
+
+<!-- # License information
 
 The source code of secs4m is licensed under proprietary.
 
@@ -78,4 +77,4 @@ under CC-BY-4.0.
 
 -   {ref}`genindex`
 -   {ref}`modindex`
--   {ref}`search`
+-   {ref}`search` -->

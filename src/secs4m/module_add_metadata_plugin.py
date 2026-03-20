@@ -2,25 +2,12 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-# #!/usr/bin/env python3
-"""
+"""Utilities for adding CF-compliant and project-specific metadata to SECS4M NetCDF
+output files.
 
-# Title: Add metadata to TWSO .nc files
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
-# Description:
-    Utility functions for adding CF-compliant and project-specific metadata
-    to SECS4M NetCDF output files.
-    The module:
-    - Defines default global metadata for:
-        * General SECS4M TWSO outputs
-    - Defines variable-level metadata for:
-        * TWSO (Total Weight of Storage Organs)
-    - Provides helpers to:
-        * Add global metadata to a NetCDF file
-        * Add variable-level metadata for TWSO variables
-        * Run both steps together for a given file path
-
+This module defines the default global metadata for TWSO (Total Weight of Storage
+Organs) outputs, the variable-level metadata for TWSO fields, and helper functions that
+write both kinds of metadata to a NetCDF file.
 """
 
 import re

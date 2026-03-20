@@ -2,12 +2,11 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""
+"""Data feeding pipeline for SECS4M using ERA5 and 0.25-degree EOBS inputs.
 
-# Title: Data feeding pipeline for SECS4M applicable to ERA5 and the 0.25deg EOBS
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
-
+This module preprocesses the input weather files, prepares the feature arrays,
+runs the SECS4M model inference, masks the outputs with the land-sea mask, and
+writes the final NetCDF prediction product.
 """
 from __future__ import annotations
 
@@ -22,9 +21,10 @@ import tensorflow as tf
 import tensorflow.keras.backend as K
 import xarray as xr
 import yaml
-from module_add_metadata_plugin import add_metadata
-from module_guardrail_preprocess_eobs_plugin import run_preprocessing_eobs
-from module_guardrail_preprocess_era5_plugin import run_preprocessing_era
+
+from .module_add_metadata_plugin import add_metadata
+from .module_guardrail_preprocess_eobs_plugin import run_preprocessing_eobs
+from .module_guardrail_preprocess_era5_plugin import run_preprocessing_era
 
 month_start = 5
 days_to_emulate = 240
