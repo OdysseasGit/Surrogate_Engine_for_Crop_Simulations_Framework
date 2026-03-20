@@ -10,8 +10,8 @@ contain the root `toctree` directive.
 
 # Welcome to secs4m's documentation!
 
-[![CI](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
-[![Code coverage](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/graphs/main/charts)
+[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
+[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/graphs/main/charts)
 [![prod-test](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://gitlab.dkrz.de)
 [![func-test](https://img.shields.io/badge/Functional-Test-brown.svg)](https://gitlab.dkrz.de)
 [![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://gitlab.dkrz.de)
@@ -22,7 +22,7 @@ contain the root `toctree` directive.
 
 This page has been automatically generated as has not yet been reviewed
 by the authors of secs4m! Stay tuned for
-updates and discuss with us at <https://gitlab.dkrz.de/freva/plugins4freva/secs4m>
+updates and discuss with us at <https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m>
 ```
 
 ```{toctree}

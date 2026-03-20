@@ -25,7 +25,7 @@ questions and especially for your contributions.
   {ref}`development`.
 
 [institution-url]: ttps://www.uni-giessen.de/de
-[issues]: https://gitlab.dkrz.de/freva/plugins4freva/secs4m
+[issues]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m
 
 (development)=
 ## Contributing in the development
@@ -33,7 +33,7 @@ questions and especially for your contributions.
 ### Installation
 
 Thanks for your wish to contribute to this plugin!! The source code of
-the _secs4m_ package is hosted at https://gitlab.dkrz.de/freva/plugins4freva/secs4m.
+the _secs4m_ package is hosted at https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.
 
 Once you created an account in this gitlab, you can [fork][fork] this
 repository to your own user account and implement the changes.
@@ -63,7 +63,7 @@ and install it in development mode with the `[dev]` option via:
 pip install -e ./secs4m/[dev]
 ```
 
-[fork]: https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/forks/new
+[fork]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/forks/new
 
 ## Development Helpers
 

@@ -5,8 +5,8 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # SECS4M
 
-[![CI](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
-[![Code coverage](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/graphs/main/charts)
+[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
+[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/graphs/main/charts)
 [![Docs](https://readthedocs.org/projects/secs4m/badge/?version=latest)](https://secs4m.readthedocs.io/en/latest/)
 
 This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
@@ -112,7 +112,7 @@ To integrate SECS4M into your Freva instance, follow these steps:
 
     ```bash
     cd <project-dir>/plugins
-    git clone https://gitlab.dkrz.de/freva/plugins4freva/secs4m.git
+    git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git
     ```
 
     > **Note**
@@ -179,11 +179,11 @@ The plugin parameters are `key=value`:
 
 ## Development and contribution
 
-To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/freva/plugins4freva/secs4m.git) from
+To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git) from
 gitlab, install the tool and make your changes:
 
 ```bash
-git clone https://gitlab.dkrz.de/freva/plugins4freva/secs4m.git
+git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git
 cd secs4m
 make env
 ```
@@ -191,7 +191,7 @@ make env
 More detailed installation instructions my be found in the [docs](https://secs4m.readthedocs.io/en/latest/installation.html).
 
 
-[source code]: https://gitlab.dkrz.de/freva/plugins4freva/secs4m
+[source code]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m
 [docs]: https://secs4m.readthedocs.io/en/latest/installation.html
 
 
