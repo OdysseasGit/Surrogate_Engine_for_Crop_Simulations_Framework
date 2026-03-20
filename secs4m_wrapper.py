@@ -155,14 +155,14 @@ class Secs4M(plugin.PluginAbstract):
         yearstr = str(config_dict["year"])
         timeperiod = yearstr + " to " + yearstr
         for v in var:
-            config_dict[v + "_file"] = next(
-                databrowser(
+
+            results = databrowser(
                     **search_args,
                     variable=v,
                     time=timeperiod,
                     time_select="flexible",
                 )
-            )
+            config_dict[v + "_file"] = next(iter(results), None)
 
     def call_process(self, script, json_file, error_file, **kwargs) -> None:
         """
@@ -170,15 +170,15 @@ class Secs4M(plugin.PluginAbstract):
 
         Args:
             script (str): Path to the script to be executed.
-            json_file (Path): Path to the JSON configuration file.
-            error_file (Path): Path to the error log file.
+            json_file (str): Path to the JSON configuration file.
+            error_file (str): Path to the error log file.
             **kwargs: Additional keyword arguments for subprocess.run.
 
         Raises:
             SystemExit: If the process fails.
         """
         try:
-            with error_file.open("w") as error_f:
+            with open(error_file, "w") as error_f:
                 logger.info(f"{script} {json_file}")
                 kwargs.setdefault("check", True)
                 kwargs.setdefault("stderr", error_f)
@@ -397,9 +397,10 @@ class Secs4M(plugin.PluginAbstract):
         compute_script = os.path.join(
             this_dir, "src", "secs4m", "compute_secs4m.py"
         )
+        compute_script = f"python {compute_script}"
 
         print(
-            f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: python {compute_script} {cfg_path}"
+            f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
