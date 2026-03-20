@@ -19,6 +19,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 from shutil import rmtree
 from typing import List, Optional
 
@@ -155,34 +156,36 @@ class Secs4M(plugin.PluginAbstract):
         yearstr = str(config_dict["year"])
         timeperiod = yearstr + " to " + yearstr
         for v in var:
-
             results = databrowser(
-                    **search_args,
-                    variable=v,
-                    time=timeperiod,
-                    time_select="flexible",
-                )
+                **search_args,
+                variable=v,
+                time=timeperiod,
+                time_select="flexible",
+            )
             config_dict[v + "_file"] = next(iter(results), None)
 
-    def call_process(self, script, json_file, error_file, **kwargs) -> None:
+    def call_process(
+        self, script: Path, json_file: Path, error_file: Path, **kwargs
+    ) -> None:
         """
         Run a process with a given script, JSON configuration file, and error log file.
 
         Args:
-            script (str): Path to the script to be executed.
-            json_file (str): Path to the JSON configuration file.
-            error_file (str): Path to the error log file.
+            script (Path): Path to the script to be executed.
+            json_file (Path): Path to the JSON configuration file.
+            error_file (Path): Path to the error log file.
             **kwargs: Additional keyword arguments for subprocess.run.
 
         Raises:
             SystemExit: If the process fails.
         """
         try:
-            with open(error_file, "w") as error_f:
-                logger.info(f"{script} {json_file}")
+            command = f"{script} {json_file}"
+            with error_file.open("w") as error_f:
+                logger.info(command)
                 kwargs.setdefault("check", True)
                 kwargs.setdefault("stderr", error_f)
-                self.call(f"{script} {json_file}", **kwargs)
+                self.call(command, **kwargs)
         except subprocess.CalledProcessError:
             logger.info(
                 f"\n\n----\nTraceback for run: {json_file.parent}/error.log\n----"
@@ -195,8 +198,9 @@ class Secs4M(plugin.PluginAbstract):
         Prepare the HTML output for the plugin in
         the result section.
         """
+        path_output = Path(path_output)
         result = subprocess.run(
-            ["ls", "-la", path_output], capture_output=True, text=True
+            ["ls", "-la", str(path_output)], capture_output=True, text=True
         )
         ls_output = result.stdout
         current_user = User()
@@ -321,8 +325,8 @@ class Secs4M(plugin.PluginAbstract):
         </body>
         </html>"""
 
-        html_output_path = os.path.join(path_output, "02_view.html")
-        with open(html_output_path, "w") as f:
+        html_output_path = path_output / "02_view.html"
+        with html_output_path.open("w") as f:
             f.write(html_content)
 
     def run_tool(self, config_dict=None):
@@ -348,19 +352,17 @@ class Secs4M(plugin.PluginAbstract):
                 config_dict["tasmax_file"],
             ]
 
-        outputdir = config_dict["outputdir"]
-        os.makedirs(outputdir, exist_ok=True)
+        outputdir = Path(config_dict["outputdir"]).expanduser()
+        outputdir.mkdir(parents=True, exist_ok=True)
 
-        cachedir = os.path.abspath(os.path.expanduser(config_dict["cachedir"]))
-        os.makedirs(cachedir, exist_ok=True)
+        cachedir = Path(config_dict["cachedir"]).expanduser().resolve()
+        cachedir.mkdir(parents=True, exist_ok=True)
 
-        preprocessed_dir = os.path.join(
-            cachedir, "preprocessed", experiment_name
-        )
-        os.makedirs(preprocessed_dir, exist_ok=True)
+        preprocessed_dir = cachedir / "preprocessed" / experiment_name
+        preprocessed_dir.mkdir(parents=True, exist_ok=True)
 
         # This is NOT the result file. It's a tiny text file that will store the result file path.
-        result_filepath = os.path.join(cachedir, "result_path.txt")
+        result_filepath = cachedir / "result_path.txt"
 
         # Dump config to a temporary JSON file
         payload = {
@@ -373,31 +375,28 @@ class Secs4M(plugin.PluginAbstract):
         }
 
         # The config_dict is passed on via a json file
-        cfg_path = os.path.join(cachedir, "out.json")
-        error_file = os.path.join(cachedir, "error.json")
-        with open(cfg_path, "w") as tf:
+        cfg_path = cachedir / "out.json"
+        error_file = cachedir / "error.json"
+        with cfg_path.open("w") as tf:
             json.dump(payload, tf)
 
         # Build environment so that plugin_env's python is used
         env = os.environ.copy()
-        this_dir = os.path.dirname(os.path.abspath(__file__))
+        this_dir = Path(__file__).resolve().parent
 
-        plugin_env_dir = os.path.join(this_dir, "plugin_env")
-        plugin_env_bin = os.path.join(plugin_env_dir, "bin")
-        plugin_env_lib = os.path.join(plugin_env_dir, "lib")
+        plugin_env_dir = this_dir / "plugin_env"
+        plugin_env_bin = plugin_env_dir / "bin"
+        plugin_env_lib = plugin_env_dir / "lib"
 
         # Prepend plugin_env/bin so "python" points to plugin_env's interpreter
-        env["PATH"] = plugin_env_bin + os.pathsep + env.get("PATH", "")
+        env["PATH"] = str(plugin_env_bin) + os.pathsep + env.get("PATH", "")
 
         # Ensure plugin_env/lib is visible for compiled libs (TF, etc.)
         env["LD_LIBRARY_PATH"] = (
-            plugin_env_lib + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+            str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        compute_script = os.path.join(
-            this_dir, "src", "secs4m", "compute_secs4m.py"
-        )
-        compute_script = f"python {compute_script}"
+        compute_script = this_dir / "src" / "secs4m" / "compute_secs4m.py"
 
         print(
             f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
@@ -405,10 +404,12 @@ class Secs4M(plugin.PluginAbstract):
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
         # read the produced result file path
-        with open(result_filepath, "r") as f:
+        with result_filepath.open("r") as f:
             result_file = f.read().strip()
 
-        if not result_file or not os.path.exists(result_file):
+        result_file = Path(result_file) if result_file else None
+
+        if result_file is None or not result_file.exists():
             raise RuntimeError(f"Result file missing: {result_file}")
 
         # index into databrowser (Solr), keep in mind:
@@ -440,7 +441,7 @@ class Secs4M(plugin.PluginAbstract):
 
 if __name__ == "__main__":
     try:
-        with open(sys.argv[1]) as f:
+        with Path(sys.argv[1]).open() as f:
             config_dict = json.load(f)
     except IndexError:
         raise ValueError(
