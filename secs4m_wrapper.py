@@ -396,7 +396,9 @@ class Secs4M(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        compute_script = this_dir / "src" / "secs4m" / "compute_secs4m.py"
+        compute_script = (
+            f'python {str(this_dir / "src" / "secs4m" / "compute_secs4m.py")}'
+        )
 
         print(
             f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
