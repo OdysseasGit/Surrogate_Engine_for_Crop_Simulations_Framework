@@ -229,6 +229,7 @@ pages:
   script:
     - mkdir -p public/docs
     - cp -r docs/_build/html/* public/docs/
+    - printf '<!doctype html><meta http-equiv="refresh" content="0; url=docs/"><title>Redirecting to docs</title><a href="docs/">Open documentation</a>\n' > public/index.html
     # - mkdir -p public/func_test
     # - cp -r build/func_test/* public/func_test/
     # - mkdir -p public/htmlcov
