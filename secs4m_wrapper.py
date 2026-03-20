@@ -164,15 +164,15 @@ class Secs4M(plugin.PluginAbstract):
             config_dict[v + "_file"] = next(iter(results), None)
 
     def call_process(
-        self, script: Path, json_file: Path, error_file: Path, **kwargs
+        self, script: str, json_file: Path, error_file: Path, **kwargs
     ) -> None:
         """
         Run a process with a given script, JSON configuration file,
         and error log file.
 
         Parameters:
-            script: Path
-                The path to the script to be executed.
+            script: str
+                Script to be executed: code interpreter + script
             json_file: Path
                 The path to the JSON configuration file.
             error_file: Path
@@ -421,7 +421,8 @@ class Secs4M(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        compute_script = this_dir / "src" / "secs4m" / "compute_secs4m.py"
+        script_path = this_dir / "src" / "secs4m" / "compute_secs4m.py"
+        compute_script = str(f"python {script_path}")
 
         print(
             f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
