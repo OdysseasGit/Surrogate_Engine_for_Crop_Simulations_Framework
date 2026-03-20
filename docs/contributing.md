@@ -6,13 +6,9 @@ SPDX-License-Identifier: CC-BY-4.0
 (contributing)=
 # Contribution and development hints
 
-```{warning}
-This page has been automatically generated as has not yet been reviewed
-by the authors of secs4m!
-```
 
 The _secs4m_ plugin is developed by the
-Justus-Liebig-Universitaet Giessen - JLU[institution-url]. It is open-source
+[Justus-Liebig-Universitaet Giessen - JLU](https://www.uni-giessen.de/de). It is open-source
 as we believe that this analysis can be helpful for reproducibility and
 collaboration, and we are looking forward for your feedback,
 questions and especially for your contributions.
@@ -24,7 +20,7 @@ questions and especially for your contributions.
   issue, or fork the repository and create a merge request. See also
   {ref}`development`.
 
-[institution-url]: ttps://www.uni-giessen.de/de
+[institution-url]: https://www.uni-giessen.de/de
 [issues]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m
 
 (development)=
@@ -33,7 +29,7 @@ questions and especially for your contributions.
 ### Installation
 
 Thanks for your wish to contribute to this plugin!! The source code of
-the _secs4m_ package is hosted at https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.
+the _secs4m_ package is hosted [here](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m).
 
 Once you created an account in this gitlab, you can [fork][fork] this
 repository to your own user account and implement the changes.
@@ -49,18 +45,12 @@ git clone https://gitlab.dkrz.de/<your-user>/secs4m.git
 ```
 
 we recommend that you change into the directory and create a virtual
-environment via:
+environment for development, for that simply:
 
 ```bash
 cd secs4m
-python -m venv venv
+make venv-install
 source venv/bin/activate # (or venv/Scripts/Activate.bat on windows)
-```
-
-and install it in development mode with the `[dev]` option via:
-
-```bash
-pip install -e ./secs4m/[dev]
 ```
 
 [fork]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/forks/new
@@ -75,7 +65,7 @@ repository. On Linux, you can execute `make help` to get an overview.
 ## Contributing to the code
 
 ### Format checking
-We use automated formatters to ensure a high quality and maintanability of
+We use automated formatters to ensure a high quality and maintainability of
 our source code (see their config in `pyproject.toml`).
 
 - [Black](https://black.readthedocs.io/en/stable/) for standardized
@@ -96,8 +86,10 @@ Formatting is integrated into the process of development via git hooks running b
 
 1. Run the following command to set up the git hooks:
      ```bash
+     source venv/bin/activate
      pre-commit install
      ```
+     This should have been implicitly done while `make venv-install`
 
 2. Automatic Checks:
    - Now, each time you attempt to commit changes, the pre-commit hooks will automatically run to ensure your files adhere to the specified standards.
@@ -114,25 +106,35 @@ You can skip the pre-commit checks with `git commit --no-verify` but note that t
 
 If you want to create new files, you need to set license and copyright
 statements correctly. We use `reuse` to check that the licenses are
-correctly encoded. As a helper script, you can use the script at
-`.reuse/add_license.py` that provides several shortcuts from
-`.reuse/shortcuts.yaml`. Please select the correct shortcut, namely
+correctly encoded. The repository uses the helper script at
+`.reuse/generate_license_metadata.py`, which reads the project metadata from
+`CITATION.cff`, applies SPDX headers to normal text files, and creates
+`.license` sidecars for binary or data-heavy files where inline headers are not
+practical.
 
-- If you create a new python file, you should run
+If you add or modify files and want to refresh the license metadata, run
 
-  ```bash
-  python .reuse/add_license.py code <file-you-created>.py
-  ```
-- If you created a new file for the docs, you should run
+```bash
+make reuse-annotate
+```
 
-  ```bash
-  python .reuse/add_license.py docs <file-you-created>.py
-  ```
-- If you created any other non-code file, you should run
+This command will
 
-  ```bash
-  python .reuse/add_license.py supp <file-you-created>.py
-  ```
+- update SPDX headers in supported text files
+- create or refresh `.license` sidecars for binary and typical climate-data
+  files such as NetCDF, GRIB, HDF, shapefiles, and related assets
+- ensure the required license texts exist in `LICENSES/`
+- run `reuse lint`
+
+If you want to remove generated `.license` sidecars again, run
+
+```bash
+make clean-license
+```
+
+If the project license changes later, update the `license` field in
+`CITATION.cff`, adjust the corresponding text in `LICENSES/`, and run
+`make reuse-annotate` again.
 
 If you have any questions on how licenses are handled, please do not hesitate
 to contact the maintainers of _secs4m_.
@@ -142,7 +144,7 @@ to contact the maintainers of _secs4m_.
 
 The documentation for this package is written in restructured Text and
 built with [sphinx](https://www.sphinx-doc.org) and deployed on
-[readthedocs](https://readthedocs.org).
+[GitLab Pages](https://secs4m-585452.gitlab-pages.dkrz.de).
 
 If you found something in the docs that you want to fix, head over to
 the `docs` folder, install the necessary requirements via

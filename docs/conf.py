@@ -14,35 +14,45 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
-import os
 import sys
 from pathlib import Path
 
+from sphinx.application import Sphinx
 from sphinx.ext import apidoc
 
-sys.path.insert(0, os.path.abspath(".."))
+DOCS_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = DOCS_DIR.parent
+SRC_DIR = PROJECT_ROOT / "src"
+PACKAGE_DIR = SRC_DIR / "secs4m"
+API_DIR = DOCS_DIR / "api"
 
-if not os.path.exists("_static"):
-    os.makedirs("_static")
+sys.path.insert(0, str(PROJECT_ROOT))
 
-# isort: off
-sys.path.insert(0, os.path.abspath("../src"))
-import secs4m
+if not (DOCS_DIR / "_static").exists():
+    (DOCS_DIR / "_static").mkdir()
 
-# isort: on
+sys.path.insert(0, str(SRC_DIR))
 
 
-def generate_apidoc(app):
-    appdir = Path(app.__file__).parent
+def generate_apidoc(_: object) -> None:
+    """Generate the API reference stubs for the secs4m package."""
     apidoc.main(
-        ["-fMEeTo", str(api), str(appdir), str(appdir / "migrations" / "*")]
+        [
+            "-f",
+            "-M",
+            "-e",
+            "-T",
+            "-o",
+            str(API_DIR),
+            str(PACKAGE_DIR),
+        ]
     )
 
 
-api = Path("api")
+def setup(app: Sphinx) -> None:
+    """Register documentation build hooks."""
+    app.connect("builder-inited", generate_apidoc)
 
-if not api.exists():
-    generate_apidoc(secs4m)
 
 # -- Plugin information -----------------------------------------------------
 
@@ -100,16 +110,28 @@ autodoc_default_options = {
     "autosummary": True,
 }
 
+autodoc_mock_imports = [
+    "cdo",
+    "netCDF4",
+    "numpy",
+    "pandas",
+    "tensorflow",
+    "tensorflow.keras",
+    "tensorflow.keras.backend",
+    "xarray",
+    "yaml",
+]
+
 
 # -- Options for HTML output -------------------------------------------------
 
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
-html_theme = "sphinx_rtd_theme"
+html_theme = "sphinx_book_theme"  # default: "sphinx_rtd_theme"
 
 html_theme_options = {
     "collapse_navigation": False,
-    "includehidden": False,
+    # "includehidden": False,
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,

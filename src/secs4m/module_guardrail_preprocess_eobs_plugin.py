@@ -2,16 +2,10 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""
+"""Preprocess downloaded 0.25-degree EOBS weather files.
 
-# Title: Preprocess the downloaded 0.25deg EOBS
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
-# Description:
-    Preprocess EOBS weather files (tasmin, tasmax, pr) to:
-    1. Match the lon/lat extent of a reference XCES EOBS file.
-    2. Shift the time coordinate by +12 hours.
-    3. Return the preprocessed filepaths.
+The preprocessing step crops EOBS files to the reference XCES spatial extent,
+shifts the time coordinate by 12 hours, and returns the resulting filepaths.
 """
 from __future__ import annotations
 

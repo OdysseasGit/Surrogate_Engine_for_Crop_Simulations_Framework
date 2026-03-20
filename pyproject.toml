@@ -68,6 +68,7 @@ testsite = [
 docs = [
     "autodocsumm",
     "sphinx-rtd-theme",
+    "sphinx-book-theme",
     "hereon-netcdf-sphinxext",
     "sphinx-design",
 

@@ -2,15 +2,10 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""
+"""Preprocess ERA5 weather files for the SECS4M workflow.
 
-# Title: Preprocess ERA5
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
-# Description:
-    Preprocess ERA5 weather files (tasmin, tasmax, pr) to a fixed lon/lat box
-    and return the preprocessed filepaths.
-
+The preprocessing step crops ERA5 tasmin, tasmax, and precipitation files to
+a fixed lon/lat box and returns the resulting filepaths.
 """
 from __future__ import annotations
 
