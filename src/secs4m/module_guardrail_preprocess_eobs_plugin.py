@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 """
 
 # Title: Preprocess the downloaded 0.25deg EOBS

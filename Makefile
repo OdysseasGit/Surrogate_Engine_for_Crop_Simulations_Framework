@@ -1,7 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 MINIFORGE := $(PWD)/miniforge
 ENV_PREFIX := $(PWD)/plugin_env
 ENV_FILE   := plugin-env.yml
-.PHONY: clean clean-build clean-pyc clean-test coverage dist docs help install lint lint/flake8 lint/black all env env-update
+.PHONY: clean clean-build clean-pyc clean-test coverage dist docs help install lint lint/flake8 lint/black all env env-update reuse-annotate clean-license
 .DEFAULT_GOAL := help
 # ANSI color codes
 RED := \033[31m
@@ -35,6 +39,7 @@ BROWSER := python -c "$$BROWSER_PYSCRIPT"
 PYTHON := venv/bin/python
 PIP := venv/bin/pip
 TOX := venv/bin/tox
+REUSE := venv/bin/reuse
 ISORT := venv/bin/isort
 BLACK := venv/bin/black
 BLACKDOC := venv/bin/blackdoc
@@ -77,7 +82,7 @@ lint/python: ## Check Python code
 	$(PYTHON) -m black --check secs4m_wrapper.py src/secs4m src/tests
 	$(PYTHON) -m isort --check secs4m_wrapper.py src/secs4m src/tests
 	$(PYTHON) -m blackdoc --check secs4m_wrapper.py src/secs4m src/tests
-# 	$(PYTHON) -m reuse lint
+	$(PYTHON) -m reuse lint
 
 lint: lint/python
 
@@ -107,6 +112,13 @@ test-docs: ## generate Sphinx HTML documentation, including API docs
 	$(MAKE) -C docs clean SPHINXBUILD=../$(SPHINXBUILD)
 	$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)
 	$(MAKE) -C docs linkcheck SPHINXBUILD=../$(SPHINXBUILD)
+
+reuse-annotate: ## generate REUSE .license sidecars and required license texts
+	$(PYTHON) .reuse/generate_license_metadata.py
+	$(PYTHON) -m reuse lint
+
+clean-license: ## remove generated REUSE .license sidecar files
+	find . -name '*.license' -not -path './venv/*' -delete
 
 servedocs: docs ## compile the docs watching for changes
 	watchmedo shell-command -p '*.rst' -c '$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)' -R -D .

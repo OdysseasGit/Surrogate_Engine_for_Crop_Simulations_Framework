@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
 # SECS4M
 
 [![CI](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/freva/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
@@ -206,19 +211,44 @@ this package.
 
 ## License information
 
-
-All rights reserved.
-
+The plugin code and configuration are currently managed as proprietary via
+`LicenseRef-Proprietary`, while documentation-oriented files are managed under
+`CC-BY-4.0`.
 
 ### License management
 
-License management is handled with [``reuse``](https://reuse.readthedocs.io/).
+License management is handled with [`reuse`](https://reuse.readthedocs.io/).
+The repository uses SPDX headers for normal text files and `.license` sidecars
+for binary or data-heavy files such as NetCDF, GRIB, HDF5, shapefiles, and
+other typical climatological assets.
+
+The main source of truth is [CITATION.cff](./CITATION.cff). The helper script
+at [`.reuse/generate_license_metadata.py`](./.reuse/generate_license_metadata.py)
+reads the author and project license information from there and updates the
+repository metadata accordingly.
+
+To apply or refresh the license metadata, run:
+
+```bash
+make reuse-annotate
+```
+
+To remove generated `.license` sidecars again, run:
+
+```bash
+make clean-license
+```
+
+If the project license changes later, update the license field in
+[CITATION.cff](./CITATION.cff), adjust the corresponding text in
+[`LICENSES/`](./LICENSES), and run `make reuse-annotate` again.
+
 If you have any questions on this, please have a look into the
-[contributing guide][contributing] or contact the maintainers of
-`secs4m`.
+[contributing guide][contributing] or contact the maintainers of `secs4m`.
 [contributing]: https://secs4m.readthedocs.io/en/latest/contributing.html
 
-The NetCDF metadata writes `GPL-3.0-or-later`. See `module_add_metadata_plugin.py`
+The NetCDF metadata written by the plugin currently contains
+`GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secs4m/module_add_metadata_plugin.py)
 for the exact metadata template.
 
 

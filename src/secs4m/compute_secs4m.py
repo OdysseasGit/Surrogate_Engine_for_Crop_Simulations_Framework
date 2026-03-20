@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 """
 
 # Title: Compute SECS4M predictions from a JSON configuration file

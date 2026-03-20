@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 [build-system]
 build-backend = 'setuptools.build_meta'
 requires = ['setuptools >= 61.0']

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 """
 
 # Title: Freva plugin wrapper for running the SECS4M surrogate crop model.

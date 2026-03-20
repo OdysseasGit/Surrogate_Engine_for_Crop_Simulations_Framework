@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 """pytest configuration script for secs4m."""
 
 

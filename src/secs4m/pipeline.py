@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
 """
 
 # Title: Data feeding pipeline for SECS4M applicable to ERA5 and the 0.25deg EOBS

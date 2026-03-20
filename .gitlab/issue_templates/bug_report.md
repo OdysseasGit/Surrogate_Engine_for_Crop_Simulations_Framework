@@ -1,6 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2024 Deutsches Klimarechenzentrum GmbH
-
+SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-4.0
 -->
 

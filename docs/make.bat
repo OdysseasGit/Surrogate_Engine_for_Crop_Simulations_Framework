@@ -1,3 +1,6 @@
+REM SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+REM SPDX-License-Identifier: CC-BY-4.0
+
 @ECHO OFF
 
 pushd %~dp0
