@@ -9,6 +9,8 @@
 # Project: SECS4M FREVA PLUGIN
 
 """
+from __future__ import annotations
+
 import os
 import re
 from collections.abc import Iterable, Sequence

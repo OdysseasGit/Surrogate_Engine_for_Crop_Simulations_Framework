@@ -14,6 +14,7 @@
 # import commonly used libraries. You can add/remove
 # libraries as needed
 ######################################################
+from __future__ import annotations
 
 import json
 import os

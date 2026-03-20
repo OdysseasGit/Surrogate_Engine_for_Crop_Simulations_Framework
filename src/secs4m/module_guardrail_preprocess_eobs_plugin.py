@@ -13,6 +13,8 @@
     2. Shift the time coordinate by +12 hours.
     3. Return the preprocessed filepaths.
 """
+from __future__ import annotations
+
 import os
 import re
 from collections.abc import Sequence
