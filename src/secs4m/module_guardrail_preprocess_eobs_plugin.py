@@ -15,20 +15,23 @@
 """
 import os
 import re
+from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 import xarray as xr
 import yaml
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(BASE_DIR)
-yml_path = os.path.join(parent_dir, "../plugin-paths.yml")
-with open(yml_path, "r") as f:
+BASE_DIR = Path(__file__).resolve().parent
+parent_dir = BASE_DIR.parent
+yml_path = parent_dir.parent / "plugin-paths.yml"
+with yml_path.open("r") as f:
     cfg_paths = yaml.safe_load(f)
 paths = cfg_paths["paths"]
 
 
-# --- CDO setup ---
 try:
     from cdo import Cdo
 
@@ -46,10 +49,40 @@ weather_vars = ["tn", "tx", "rr"]  # rr is pr
 eobs_xces_filepath = paths["eobs_xces"]
 
 
-def matches_any_var(text: str, vars_filter) -> bool:
+class EobsPreprocessingResult(TypedDict):
     """
-    Return True if 'text' contains any variable as a token.
-    Token boundaries are non-alphanumeric chars (so _ . - / are separators).
+    Result record for a single EOBS preprocessing step.
+
+    Parameters:
+        filepath: str
+            The original input filepath.
+        outfile: str
+            The produced preprocessed filepath.
+        status: str
+            The processing status for the file.
+
+    Returns:
+        None
+    """
+
+    filepath: str
+    outfile: str
+    status: str
+
+
+def matches_any_var(text: str, vars_filter: Sequence[str] | None) -> bool:
+    """
+    Check whether the input text contains any requested variable token.
+
+    Parameters:
+        text: str
+            The text that will be searched for variable names.
+        vars_filter: Sequence[str] | None
+            The variable names that should be matched in the text.
+
+    Returns:
+        has_match: bool
+            True if at least one variable token is found.
     """
     low = (text or "").lower()
     for v in vars_filter or []:
@@ -61,9 +94,15 @@ def matches_any_var(text: str, vars_filter) -> bool:
 
 def _get_reference_coords(nc_path: str) -> str:
     """
-    Read lon/lat from the reference XCES EOBS file and build a CDO
-    sellonlatbox string: 'lon_min,lon_max,lat_min,lat_max'.
-    Assumes standard EOBS names 'lon' and 'lat'.
+    Build the reference crop box from the XCES EOBS file.
+
+    Parameters:
+        nc_path: str
+            The path to the reference EOBS NetCDF file.
+
+    Returns:
+        coords: str
+            The CDO `sellonlatbox` coordinate string.
     """
     ds = xr.open_dataset(nc_path)
     try:
@@ -78,14 +117,33 @@ def _get_reference_coords(nc_path: str) -> str:
     return f"{lon_min},{lon_max},{lat_min},{lat_max}"
 
 
-# Compute the cropping box once, from the XCES reference file
-REFERENCE_COORDS = _get_reference_coords(eobs_xces_filepath)
+@lru_cache(maxsize=1)
+def get_reference_coords() -> str:
+    """
+    Return the cached crop box for the reference EOBS file.
+
+    Parameters:
+        None
+
+    Returns:
+        coords: str
+            The CDO `sellonlatbox` coordinate string derived from the
+            reference EOBS file.
+    """
+    return _get_reference_coords(eobs_xces_filepath)
 
 
 def _shift_time_by_12h(nc_path: str) -> None:
     """
-    Shift the time coordinate of nc_path by +12 hours in-place.
-    Uses: assign_coords(time=dataset['time'] + np.timedelta64(12, 'h')).
+    Shift the time coordinate of a NetCDF file by 12 hours in place.
+
+    Parameters:
+        nc_path: str
+            The path to the NetCDF file whose time coordinate
+            will be shifted.
+
+    Returns:
+        None
     """
     ds = xr.open_dataset(nc_path)
     try:
@@ -98,32 +156,33 @@ def _shift_time_by_12h(nc_path: str) -> None:
         else:
             ds.close()
     except Exception:
-        # Make sure file is closed on any error
         ds.close()
         raise
 
 
-# --- Cut the files to the specific extent, now using the XCES reference window ---
-def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
+def crop_eobs(
+    flpth: str,
+    preprocessed_dir: str,
+    vars_filter: Sequence[str] | None = weather_vars,
+) -> str:
     """
-    Crop a single EOBS file to the extent of the XCES reference EOBS,
-    shift the time by +12h, and write a *_prepr.nc file.
+    Crop (to reference predefined file bbox) and time-shift a single EOBS file.
 
-    Parameters
-    ----------
-    flpth : str
-        Path to the original EOBS NetCDF file.
-    vars_filter : list of str, optional
-        Variable names to match in filenames. If None, no filtering.
+    Parameters:
+        flpth: str
+            The path to the original EOBS NetCDF file.
+        preprocessed_dir: str
+            The directory in which the preprocessed file will be written.
+        vars_filter: Sequence[str] | None
+            Optional variable names that must match the filename.
 
-    Returns
-    -------
-    str
-        Output filepath (may be empty string if not matched).
+    Returns:
+        outfile: str
+            The output filepath, or an empty string if the file
+            does not match the filter.
     """
     outfile = ""
 
-    # Must match one of the requested variables, if provided
     if vars_filter is None or matches_any_var(flpth, vars_filter):
         outfile = os.path.join(
             os.sep,
@@ -132,9 +191,9 @@ def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
         )
 
         if not os.path.exists(outfile):
-            # 1. Crop to XCES extent
-            cdo.sellonlatbox(REFERENCE_COORDS, input=flpth, output=outfile)
-            # 2. Shift time by +12 hours
+            cdo.sellonlatbox(
+                get_reference_coords(), input=flpth, output=outfile
+            )
             _shift_time_by_12h(outfile)
 
         print(outfile)
@@ -143,25 +202,26 @@ def crop_eobs(flpth, preprocessed_dir, vars_filter=weather_vars):
 
 
 def run_preprocessing_eobs(
-    eobs_filepaths, preprocessed_dir, vars_filter=weather_vars
-):
+    eobs_filepaths: Sequence[str],
+    preprocessed_dir: str,
+    vars_filter: Sequence[str] | None = weather_vars,
+) -> list[str]:
     """
-    Main entry point to be called from another script.
+    Preprocess the requested EOBS input files.
 
-    Parameters
-    ----------
-    eobs_filepaths : sequence of str
-        List/tuple of full paths to the NetCDF files (tasmin, tasmax, pr).
-    vars_filter : list of str, optional
-        Variable names to match in filenames. Defaults to global weather_vars.
+    Parameters:
+        eobs_filepaths: Sequence[str]
+            The full paths to the EOBS NetCDF files.
+        preprocessed_dir: str
+            The directory in which the preprocessed files will be stored.
+        vars_filter: Sequence[str] | None
+            Optional variable names used to filter filenames.
 
-    Returns
-    -------
-    list of str
-        Preprocessed output filepaths in the same order as the input.
-        (If a file does not match, its entry may be an empty string.)
+    Returns:
+        output_filepaths: list[str]
+            The preprocessed file paths in the same order as the input.
     """
-    results = []
+    results: list[EobsPreprocessingResult] = []
 
     for filepath in eobs_filepaths:
         print(f"\n=== Processing {filepath} ===")
@@ -184,5 +244,4 @@ def run_preprocessing_eobs(
 
     print("\nDone.")
 
-    # Return only the output filepaths, in order
     return [r["outfile"] for r in results]

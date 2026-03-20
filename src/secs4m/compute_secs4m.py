@@ -11,13 +11,25 @@
 """
 import json
 import sys
+from typing import Any
 
 from pipeline import feed_secs4m
 
 
 def main(config_path: str) -> None:
+    """
+    Run the SECS4M compute pipeline from a JSON configuration file.
+
+    Parameters:
+        config_path: str
+            Path to the JSON configuration file consumed by the
+            compute script.
+
+    Returns:
+        None
+    """
     with open(config_path) as f:
-        cfg = json.load(f)
+        cfg: dict[str, Any] = json.load(f)
 
     year = int(cfg["year"])
     experiment_name = cfg["experiment_name"]
@@ -34,7 +46,6 @@ def main(config_path: str) -> None:
     )
     print(f"[compute_secs4m] result: {result_file}")
 
-    # NEW: persist result for the wrapper
     result_filepath = cfg.get("result_filepath")
     if result_filepath:
         with open(result_filepath, "w") as f:

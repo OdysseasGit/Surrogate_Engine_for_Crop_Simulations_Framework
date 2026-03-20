@@ -19,9 +19,10 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from shutil import rmtree
-from typing import List, Optional
+from typing import Any, Optional
 
 from evaluation_system.api import plugin
 from evaluation_system.api.parameters import (
@@ -51,7 +52,7 @@ class Secs4M(plugin.PluginAbstract):
     # [OPTIONAL]: category this plugin belongs to
     __category__: Optional[str] = "extremes"
     # [OPTIONAL]: tags, that are the plugin can be described with and found by
-    __tags__: Optional[List[str]] = [
+    __tags__: Optional[list[str]] = [
         "crops",
         "secs4m",
         "precipitation",
@@ -130,16 +131,14 @@ class Secs4M(plugin.PluginAbstract):
         ),
     )
 
-    def find_files(self, config_dict):
+    def find_files(self, config_dict: dict[str, Any]) -> None:
         """
-        Find the files for the given parameters and store them in the config_dict.
-
-        The function takes the config_dict as an argument and adds the file paths for
-        the given parameters to it.
+        Find the input files for the requested experiment.
 
         Parameters:
-            config_dict (dict): A dictionary containing the parameters for the file
-                                search.
+            config_dict: dict[str, Any]
+                A dictionary containing the parameters for the file
+                search. The matching file paths are added in place.
 
         Returns:
             None
@@ -168,16 +167,21 @@ class Secs4M(plugin.PluginAbstract):
         self, script: Path, json_file: Path, error_file: Path, **kwargs
     ) -> None:
         """
-        Run a process with a given script, JSON configuration file, and error log file.
+        Run a process with a given script, JSON configuration file,
+        and error log file.
 
-        Args:
-            script (Path): Path to the script to be executed.
-            json_file (Path): Path to the JSON configuration file.
-            error_file (Path): Path to the error log file.
-            **kwargs: Additional keyword arguments for subprocess.run.
+        Parameters:
+            script: Path
+                The path to the script to be executed.
+            json_file: Path
+                The path to the JSON configuration file.
+            error_file: Path
+                The path to the error log file.
+            kwargs: Any
+                Additional keyword arguments forwarded to the process call.
 
-        Raises:
-            SystemExit: If the process fails.
+        Returns:
+            None
         """
         try:
             command = f"{script} {json_file}"
@@ -193,10 +197,17 @@ class Secs4M(plugin.PluginAbstract):
             logger.error("Process failed %s", error_file.read_text())
             raise SystemExit(1)
 
-    def prepare_html_output(self, path_output):
+    def prepare_html_output(self, path_output: str | Path) -> None:
         """
-        Prepare the HTML output for the plugin in
-        the result section.
+        Prepare the HTML output for the plugin result section.
+
+        Parameters:
+            path_output: str | Path
+                The output directory in which the HTML summary file
+                will be written.
+
+        Returns:
+            None
         """
         path_output = Path(path_output)
         result = subprocess.run(
@@ -329,7 +340,21 @@ class Secs4M(plugin.PluginAbstract):
         with html_output_path.open("w") as f:
             f.write(html_content)
 
-    def run_tool(self, config_dict=None):
+    def run_tool(
+        self, config_dict: Optional[dict[str, Any]] = None
+    ) -> Iterable[str] | str:
+        """
+        Run the SECS4M plugin workflow for the provided configuration.
+
+        Parameters:
+            config_dict: Optional[dict[str, Any]]
+                The plugin configuration dictionary. If no configuration
+                is provided, an empty dictionary is used.
+
+        Returns:
+            plugin_output: Iterable[str] | str
+                The prepared FREVA output returned by `prepare_output`.
+        """
         if config_dict is None:
             config_dict = {}
 
@@ -396,9 +421,7 @@ class Secs4M(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        compute_script = (
-            f'python {str(this_dir / "src" / "secs4m" / "compute_secs4m.py")}'
-        )
+        compute_script = this_dir / "src" / "secs4m" / "compute_secs4m.py"
 
         print(
             f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
@@ -407,9 +430,11 @@ class Secs4M(plugin.PluginAbstract):
 
         # read the produced result file path
         with result_filepath.open("r") as f:
-            result_file = f.read().strip()
+            result_file_text = f.read().strip()
 
-        result_file = Path(result_file) if result_file else None
+        result_file: Path | None = (
+            Path(result_file_text) if result_file_text else None
+        )
 
         if result_file is None or not result_file.exists():
             raise RuntimeError(f"Result file missing: {result_file}")

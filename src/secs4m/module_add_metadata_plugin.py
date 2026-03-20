@@ -69,16 +69,12 @@ def add_twso_or_aoc_metadata_to_file(nc_path: str) -> None:
     """
     Add variable-level metadata for TWSO variables in a NetCDF file.
 
-    This function:
-    - Opens the given file in read/write mode.
-    - Detects variables whose names match:
-        * TWSO or TWSO_YYYY  (via _TWSO_PATTERN)
-    - Applies `twso_metadata` to TWSO-like variables.
+    Parameters:
+        nc_path: str
+            The path to the NetCDF file to be updated in place.
 
-    Parameters
-    ----------
-    nc_path : str
-        Path to the NetCDF file to be updated. The file is modified in place.
+    Returns:
+        None
     """
     with Dataset(nc_path, mode="r+") as ds:
         twso_vars = [
@@ -102,17 +98,14 @@ def add_metadata_to_file(nc_path: str, extra_meta: dict) -> None:
     """
     Add / update global (file-level) metadata for a NetCDF file.
 
-    This function:
-    - Sets `history`, `date_created` and `date_modified` using UTC time.
-    - Adds all key-value pairs from `extra_meta` as attributes on the dataset.
+    Parameters:
+        nc_path: str
+            The path to the NetCDF file to be updated in place.
+        extra_meta: dict
+            The global attributes that will be written to the file.
 
-    Parameters
-    ----------
-    nc_path : str
-        Path to the NetCDF file to be updated (modified in place).
-    extra_meta : dict
-        Dictionary of global attributes to write, e.g. `default_metadata`
-        or `default_metadata_aoc` plus any additional per-file items.
+    Returns:
+        None
     """
     with Dataset(nc_path, mode="r+") as ds:
         now_z = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -126,38 +119,23 @@ def add_metadata_to_file(nc_path: str, extra_meta: dict) -> None:
 
 def add_metadata(filepath: str, author: str) -> None:
     """
-    High-level convenience function to add both global and variable-level
-    metadata to a SECS4M NetCDF output file.
+    Add both global and variable-level metadata to a SECS4M output file.
 
-    The workflow is:
-    1. Choose the appropriate global metadata template:
-       - `default_metadata_aoc` if 'AoC' is present in the filepath.
-       - Otherwise `default_metadata`.
-    2. Add per-file information:
-       - `created_by` (from the `author` argument).
-       - `copyright` string with the current year.
-    3. Write the global metadata to the file via `add_metadata_to_file`.
-    4. Add variable-level metadata for TWSO / AOC variables via
-       `add_twso_or_aoc_metadata_to_file`.
+    Parameters:
+        filepath: str
+            The path to the NetCDF file to modify in place.
+        author: str
+            The name of the person or process responsible for the file.
 
-    Parameters
-    ----------
-    filepath : str
-        Path to the NetCDF file to modify in place.
-    author : str
-        Name of the person or process responsible for the file creation.
-        Used in the `created_by` and `copyright` attributes.
+    Returns:
+        None
     """
-    # Choose metadata set based on filename
     meta = default_metadata.copy()
 
-    # Common per-file metadata
     meta["created_by"] = author
     meta[
         "copyright"
     ] = f"© {datetime.utcnow().year} {author}; distributed under the terms of the GNU GPL v3 or later"
 
-    # Write global metadata
     add_metadata_to_file(filepath, meta)
-    # ---- variable-level metadata for TWSO and TWSO_YYYY ----
     add_twso_or_aoc_metadata_to_file(filepath)

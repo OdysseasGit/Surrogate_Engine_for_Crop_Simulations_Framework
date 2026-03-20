@@ -5,10 +5,21 @@
 """pytest configuration script for secs4m."""
 
 
+from collections.abc import Iterator
+
 import pytest
 
 
-def update_evaluation_system_config():
+def update_evaluation_system_config() -> None:
+    """
+    Update the evaluation system test configuration.
+
+    Parameters:
+        None
+
+    Returns:
+        None
+    """
     import configparser
 
     evaluation_system_config_file = "plugin_env/freva/evaluation_system.conf"
@@ -25,7 +36,16 @@ def update_evaluation_system_config():
         config.write(f)
 
 
-def update_drs_config():
+def update_drs_config() -> None:
+    """
+    Update the DRS test configuration.
+
+    Parameters:
+        None
+
+    Returns:
+        None
+    """
     import toml
 
     drs_config_file = "data/drs_config.toml"
@@ -43,10 +63,20 @@ def update_drs_config():
 
 
 @pytest.fixture(scope="session")
-def update_freva_configs():
+def update_freva_configs() -> Iterator[None]:
+    """
+    Prepare the FREVA-related test configuration once per test session.
+
+    Parameters:
+        None
+
+    Returns:
+        None
+    """
     try:
         update_evaluation_system_config()
         update_drs_config()
         print("Configuration updated successfully.")
     except Exception as e:
         raise e
+    yield

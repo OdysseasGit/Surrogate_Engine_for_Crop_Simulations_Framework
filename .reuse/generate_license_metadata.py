@@ -109,12 +109,37 @@ TEXT_HEADER_RULES = [
 
 @dataclass
 class CitationMetadata:
+    """
+    Container for the licensing metadata derived from CITATION.cff.
+
+    Parameters:
+        holder: str
+            The copyright holder name.
+        year: str
+            The copyright year.
+        project_license: str
+            The SPDX license identifier used for project code.
+
+    Returns:
+        None
+    """
+
     holder: str
     year: str
     project_license: str
 
 
 def parse_args() -> argparse.Namespace:
+    """
+    Parse the command-line arguments for the license generator.
+
+    Parameters:
+        None
+
+    Returns:
+        args: argparse.Namespace
+            The parsed command-line arguments.
+    """
     parser = argparse.ArgumentParser(
         description="Generate REUSE metadata from CITATION.cff."
     )
@@ -137,6 +162,19 @@ def parse_args() -> argparse.Namespace:
 def read_citation_metadata(
     year_override: str | None, holder_override: str | None
 ) -> CitationMetadata:
+    """
+    Read licensing metadata from the CITATION file.
+
+    Parameters:
+        year_override: str | None
+            An optional year that overrides the CITATION-derived year.
+        holder_override: str | None
+            An optional copyright holder that overrides the CITATION file.
+
+    Returns:
+        metadata: CitationMetadata
+            The parsed licensing metadata.
+    """
     given = None
     family = None
     project_license = None
@@ -191,6 +229,16 @@ def read_citation_metadata(
 
 
 def iter_tracked_files() -> list[Path]:
+    """
+    Collect the tracked files that should receive REUSE metadata.
+
+    Parameters:
+        None
+
+    Returns:
+        tracked_files: list[Path]
+            The tracked repository files that should be processed.
+    """
     result = subprocess.run(
         ["git", "ls-files", "-z"],
         cwd=REPO_ROOT,
@@ -213,6 +261,19 @@ def iter_tracked_files() -> list[Path]:
 
 
 def classify_license(path: Path, metadata: CitationMetadata) -> str:
+    """
+    Determine the license identifier for a repository file.
+
+    Parameters:
+        path: Path
+            The repository file to classify.
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+
+    Returns:
+        license_id: str
+            The SPDX license identifier for the file.
+    """
     rel = path.relative_to(REPO_ROOT).as_posix()
     if rel in DOCS_FILES or rel.startswith(DOCS_PATH_PREFIXES):
         return DEFAULT_DOCS_LICENSE
@@ -220,6 +281,18 @@ def classify_license(path: Path, metadata: CitationMetadata) -> str:
 
 
 def ensure_license_texts(metadata: CitationMetadata, check: bool) -> None:
+    """
+    Ensure that the referenced license text files exist.
+
+    Parameters:
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+        check: bool
+            Whether to print planned actions instead of writing files.
+
+    Returns:
+        None
+    """
     actions: list[str] = [
         f"mkdir -p {LICENSES_DIR.relative_to(REPO_ROOT).as_posix()}"
     ]
@@ -262,6 +335,17 @@ def ensure_license_texts(metadata: CitationMetadata, check: bool) -> None:
 
 
 def match_comment_style(path: Path) -> str | None:
+    """
+    Determine the inline comment style for a file path.
+
+    Parameters:
+        path: Path
+            The file whose comment syntax should be detected.
+
+    Returns:
+        comment_style: str | None
+            The comment style marker, or `None` if sidecars should be used.
+    """
     name = path.name
     suffix = path.suffix.lower()
     for pattern, marker in TEXT_HEADER_RULES:
@@ -275,6 +359,21 @@ def match_comment_style(path: Path) -> str | None:
 def make_header(
     comment_style: str, metadata: CitationMetadata, license_id: str
 ) -> str:
+    """
+    Build the SPDX header for a file.
+
+    Parameters:
+        comment_style: str
+            The comment style marker used by the file.
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+        license_id: str
+            The SPDX license identifier to write.
+
+    Returns:
+        header: str
+            The rendered SPDX header text.
+    """
     if comment_style == "#":
         return (
             f"# SPDX-FileCopyrightText: {metadata.year} {metadata.holder}\n"
@@ -302,10 +401,32 @@ def make_header(
 
 
 def strip_existing_spdx(text: str) -> str:
+    """
+    Remove an existing SPDX header from a text blob.
+
+    Parameters:
+        text: str
+            The text content that may already contain SPDX metadata.
+
+    Returns:
+        stripped_text: str
+            The text content without the leading SPDX header block.
+    """
     lines = text.splitlines(keepends=True)
     idx = 0
 
     def is_spdx_line(line: str) -> bool:
+        """
+        Check whether a line contains SPDX metadata.
+
+        Parameters:
+            line: str
+                The line to inspect.
+
+        Returns:
+            has_spdx: bool
+                True if the line contains SPDX metadata.
+        """
         return (
             "SPDX-FileCopyrightText:" in line
             or "SPDX-License-Identifier:" in line
@@ -336,6 +457,22 @@ def strip_existing_spdx(text: str) -> str:
 def update_text_file(
     path: Path, metadata: CitationMetadata, license_id: str, check: bool
 ) -> None:
+    """
+    Update SPDX metadata directly inside a text file.
+
+    Parameters:
+        path: Path
+            The file to update.
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+        license_id: str
+            The SPDX license identifier to apply.
+        check: bool
+            Whether to print planned actions instead of writing files.
+
+    Returns:
+        None
+    """
     comment_style = match_comment_style(path)
     if comment_style is None:
         update_sidecar(path, metadata, license_id, check)
@@ -373,6 +510,22 @@ def update_text_file(
 def update_sidecar(
     path: Path, metadata: CitationMetadata, license_id: str, check: bool
 ) -> None:
+    """
+    Update the `.license` sidecar for a file.
+
+    Parameters:
+        path: Path
+            The file whose sidecar should be updated.
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+        license_id: str
+            The SPDX license identifier to apply.
+        check: bool
+            Whether to print planned actions instead of writing files.
+
+    Returns:
+        None
+    """
     sidecar = path.with_name(path.name + ".license")
     content = (
         f"SPDX-FileCopyrightText: {metadata.year} {metadata.holder}\n"
@@ -387,6 +540,18 @@ def update_sidecar(
 
 
 def apply_metadata(metadata: CitationMetadata, check: bool) -> None:
+    """
+    Apply REUSE metadata across the tracked repository files.
+
+    Parameters:
+        metadata: CitationMetadata
+            The project-wide licensing metadata.
+        check: bool
+            Whether to print planned actions instead of writing files.
+
+    Returns:
+        None
+    """
     for path in iter_tracked_files():
         license_id = classify_license(path, metadata)
         if path.suffix.lower() in SIDE_CAR_ONLY_SUFFIXES:
@@ -396,6 +561,16 @@ def apply_metadata(metadata: CitationMetadata, check: bool) -> None:
 
 
 def main() -> int:
+    """
+    Run the REUSE metadata generation command-line workflow.
+
+    Parameters:
+        None
+
+    Returns:
+        exit_code: int
+            The process exit code.
+    """
     args = parse_args()
     metadata = read_citation_metadata(args.year, args.holder)
     ensure_license_texts(metadata, args.check)

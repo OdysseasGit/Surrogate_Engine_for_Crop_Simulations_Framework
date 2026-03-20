@@ -11,6 +11,8 @@
 """
 import os
 import re
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -35,7 +37,18 @@ paths = cfg_paths["paths"]
 model_file = os.path.join(BASE_DIR, "secs4m_model.h5")
 
 
-def _norm_units(u):
+def _norm_units(u: str | None) -> str:
+    """
+    Normalize a unit string for later comparisons.
+
+    Parameters:
+        u: str | None
+            The original unit string.
+
+    Returns:
+        normalized_units: str
+            The normalized unit string.
+    """
     if u is None:
         return ""
     u = u.lower().replace("°", "deg")
@@ -43,15 +56,32 @@ def _norm_units(u):
 
 
 def standardize_units(
-    ds,
-    temp_vars=("tasmax", "tasmin", "tx", "tn"),
-    pr_vars=("pr", "rr"),
-    temp_offset=273.15,
-):
-    """Return a copy of ds with temps in degC and pr in cm/day."""
+    ds: xr.Dataset,
+    temp_vars: Sequence[str] = ("tasmax", "tasmin", "tx", "tn"),
+    pr_vars: Sequence[str] = ("pr", "rr"),
+    temp_offset: float = 273.15,
+) -> xr.Dataset:
+    """
+    Standardize temperature and precipitation units in a dataset:
+    - Temperature:   → °C
+    - Precipitation: → cm/day
+
+    Parameters:
+        ds: xr.Dataset
+            The input dataset with raw weather variables.
+        temp_vars: Sequence[str]
+            The temperature variables to convert to degrees Celsius.
+        pr_vars: Sequence[str]
+            The precipitation variables to convert to centimeters per day.
+        temp_offset: float
+            The Kelvin-to-Celsius offset.
+
+    Returns:
+        standardized_dataset: xr.Dataset
+            A copy of the dataset with standardized units.
+    """
     ds = ds.copy()
 
-    # --- Temperature: Kelvin → °C; leave °C as-is
     temp_c_syn = {
         "c",
         "degc",
@@ -75,18 +105,50 @@ def standardize_units(
                     ds[v] = ds[v] - temp_offset
                 ds[v].attrs["units"] = "degC"
 
-    # --- Precipitation: flux → mm/day; leave mm(/day) as-is
     for pr_var in pr_vars:
         if pr_var in ds:
             u = _norm_units(ds[pr_var].attrs.get("units"))
 
-            def is_kg_m2_s1(u):
+            def is_kg_m2_s1(u: str) -> bool:
+                """
+                Check whether a precipitation unit is kg m-2 s-1.
+
+                Parameters:
+                    u: str
+                        The unit string to evaluate.
+
+                Returns:
+                    matches: bool
+                        True if the unit represents kg m-2 s-1.
+                """
                 return bool(re.search(r"kg.?m-?2.?s-?1", u)) or "kg/m2/s" in u
 
-            def is_m_s(u):
+            def is_m_s(u: str) -> bool:
+                """
+                Check whether a precipitation unit is meters per second.
+
+                Parameters:
+                    u: str
+                        The unit string to evaluate.
+
+                Returns:
+                    matches: bool
+                        True if the unit represents meters per second.
+                """
                 return u in {"m/s", "ms-1", "m s-1"}
 
-            def is_mm_day(u):
+            def is_mm_day(u: str) -> bool:
+                """
+                Check whether a precipitation unit is millimeters per day.
+
+                Parameters:
+                    u: str
+                        The unit string to evaluate.
+
+                Returns:
+                    matches: bool
+                        True if the unit represents millimeters per day.
+                """
                 return u in {"mm/day", "mm/d", "mmd-1", "mmday-1", "mmperday"}
 
             if is_kg_m2_s1(u):
@@ -112,9 +174,18 @@ def standardize_units(
     return ds
 
 
-def _resolve_names(ds_or_names):
-    """Return a dict mapping canonical names to actual dataset names."""
-    # Accept either an xarray Dataset or an iterable of variable names
+def _resolve_names(ds_or_names: xr.Dataset | Iterable[str]) -> dict[str, str]:
+    """
+    Resolve canonical SECS4M variable names for a dataset.
+
+    Parameters:
+        ds_or_names: xr.Dataset | Iterable[str]
+            A dataset or iterable of variable names to inspect.
+
+    Returns:
+        resolved_names: dict[str, str]
+            A mapping from canonical names to actual dataset variable names.
+    """
     if hasattr(ds_or_names, "data_vars"):
         names = [str(n) for n in ds_or_names.data_vars]
     else:
@@ -122,7 +193,18 @@ def _resolve_names(ds_or_names):
 
     lower_to_orig = {n.lower(): n for n in names}
 
-    def pick(candidates):
+    def pick(candidates: Sequence[str]) -> str | None:
+        """
+        Pick the first matching variable candidate.
+
+        Parameters:
+            candidates: Sequence[str]
+                Candidate variable names to look for.
+
+        Returns:
+            variable_name: str | None
+                The first matching variable name, if available.
+        """
         for c in candidates:
             if c in lower_to_orig:
                 return lower_to_orig[c]
@@ -145,14 +227,28 @@ def _resolve_names(ds_or_names):
     if missing:
         raise ValueError(f"Missing required variables: {', '.join(missing)}")
 
+    assert vmax is not None
+    assert vmin is not None
+    assert vpr is not None
+
     return {"tasmax": vmax, "tasmin": vmin, "pr": vpr}
 
 
-def make_var_order(ds_or_names, max_lag=5):
+def make_var_order(
+    ds_or_names: xr.Dataset | Iterable[str], max_lag: int = 5
+) -> list[str]:
     """
-    Build var_order like:
-    [<tasmax>, <tasmin>, <pr>, <tasmax>_lag_1, <tasmin>_lag_1, <pr>_lag_1, ..., 'doy']
-    where <tasmax>/<tasmin> are resolved to either tasmax/tasmin or tx/tn present in the dataset.
+    Build the ordered feature list for the SECS4M model input.
+
+    Parameters:
+        ds_or_names: xr.Dataset | Iterable[str]
+            A dataset or iterable of variable names to inspect.
+        max_lag: int
+            The maximum lag to include for each weather variable.
+
+    Returns:
+        variable_order: list[str]
+            The feature order expected by the model.
     """
     names = _resolve_names(ds_or_names)
     order = [names["tasmax"], names["tasmin"], names["pr"]]
@@ -167,8 +263,31 @@ def make_var_order(ds_or_names, max_lag=5):
 
 
 def feed_secs4m(
-    year, experiment_name, filepaths, predictions_dir, preprocessed_dir
-):
+    year: int,
+    experiment_name: str,
+    filepaths: Sequence[str],
+    predictions_dir: str,
+    preprocessed_dir: str,
+) -> str:
+    """
+    Run the end-to-end SECS4M prediction pipeline.
+
+    Parameters:
+        year: int
+            The year to emulate.
+        experiment_name: str
+            The experiment type, e.g. `era5` or `eobs`.
+        filepaths: Sequence[str]
+            The input weather file paths.
+        predictions_dir: str
+            The directory in which the prediction file will be written.
+        preprocessed_dir: str
+            The directory in which preprocessed intermediates will be written.
+
+    Returns:
+        predictions_flpth: str
+            The final path to the generated prediction NetCDF file.
+    """
     predictions_flpth = os.path.join(
         os.sep, predictions_dir, f"{year}_TWSO_SECS4M_{experiment_name}.nc"
     )
@@ -179,20 +298,38 @@ def feed_secs4m(
     print(f"predictions_dir: {predictions_dir}")
     print(f"preprocessed_dir: {preprocessed_dir}")
 
-    preprocessed_filepaths = [None, None, None]
+    preprocessed_filepaths: list[str]
     if experiment_name == "era5":
         preprocessed_filepaths = run_preprocessing_era(
             filepaths, preprocessed_dir
         )
-    if experiment_name == "eobs":
+    elif experiment_name == "eobs":
         preprocessed_filepaths = run_preprocessing_eobs(
             filepaths, preprocessed_dir
         )
+    else:
+        raise ValueError(f"Unsupported experiment_name: {experiment_name}")
 
     pr_flpth, tasmin_flpth, tasmax_flpth = preprocessed_filepaths
 
+    if not pr_flpth or not tasmin_flpth or not tasmax_flpth:
+        raise ValueError(
+            "Missing preprocessed filepaths for one or more required variables."
+        )
+
     # --- If this is the last year and all *_completed.nc files exist, use them instead ---
-    def completed_variant(p):
+    def completed_variant(p: str) -> str:
+        """
+        Build the climatology-filled variant of a preprocessed filepath.
+
+        Parameters:
+            p: str
+                The original preprocessed filepath.
+
+        Returns:
+            completed_path: str
+                The filepath of the climatology-filled variant.
+        """
         root, ext = os.path.splitext(p)
         return f"{root}_climatologyfilled{ext or '.nc'}"
 
@@ -270,7 +407,20 @@ def feed_secs4m(
 
     """ Calculate the lag features """
 
-    def add_lags(dataset, lag_days=5):
+    def add_lags(dataset: xr.Dataset, lag_days: int = 5) -> xr.Dataset:
+        """
+        Add lagged copies of each weather variable to a dataset.
+
+        Parameters:
+            dataset: xr.Dataset
+                The dataset to augment with lagged variables.
+            lag_days: int
+                The number of lag days to add per variable.
+
+        Returns:
+            lagged_dataset: xr.Dataset
+                The dataset with lagged variables included.
+        """
         ds_lagged = dataset.copy()
         for var in dataset.data_vars:
             for lag in range(1, lag_days + 1):
@@ -325,16 +475,19 @@ def feed_secs4m(
         axis=-1,
     )
 
-    def reshape_to_batches(array, batch_size):
+    def reshape_to_batches(array: np.ndarray, batch_size: int) -> np.ndarray:
         """
         Reshape the array into batches along the time dimension.
 
         Parameters:
-            array (np.ndarray): The input array of shape (time, lat, lon, vars).
-            batch_size (int): The size of each batch along the time dimension.
+            array: np.ndarray
+                The input array of shape `(time, lat, lon, vars)`.
+            batch_size: int
+                The size of each batch along the time dimension.
 
         Returns:
-            reshaped_array (np.ndarray): The reshaped array.
+            reshaped_array: np.ndarray
+                The reshaped array.
         """
         original_shape = array.shape
         num_batches = original_shape[0] // batch_size
@@ -348,14 +501,17 @@ def feed_secs4m(
 
     np_reordered_batched = reshape_to_batches(np_reordered, batch_size)
 
-    def flatten_lat_lon(array):
+    def flatten_lat_lon(array: np.ndarray) -> np.ndarray:
         """
         Flatten the lat and lon dimensions of the array.
+
         Parameters:
-            array (np.ndarray): The input array with shape (any, any, lat, lon, vars).
+            array: np.ndarray
+                The input array with shape `(any, any, lat, lon, vars)`.
+
         Returns:
-            flattened_array (np.ndarray): The flattened array.
-            original_shape (tuple): The original shape of the input array.
+            flattened_array: np.ndarray
+                The flattened array.
         """
         original_shape = array.shape
         new_shape = (
@@ -374,7 +530,20 @@ def feed_secs4m(
     model = tf.keras.models.load_model(model_file)
     predictions = model.predict(np_reordered_batched_flat)
 
-    def expand_to_batches(array, new_dim_size):
+    def expand_to_batches(array: np.ndarray, new_dim_size: int) -> np.ndarray:
+        """
+        Expand the prediction array along a new batch dimension.
+
+        Parameters:
+            array: np.ndarray
+                The prediction array to expand.
+            new_dim_size: int
+                The size of the inserted dimension.
+
+        Returns:
+            expanded_array: np.ndarray
+                The expanded prediction array.
+        """
         expanded_array = np.repeat(
             array[:, :, np.newaxis], new_dim_size, axis=2
         )
@@ -430,8 +599,20 @@ def feed_secs4m(
     if "time" in lsm_binary_remaped.dims:
         lsm_binary_remaped = lsm_binary_remaped.isel(time=0).drop("time")
 
-    def normalize_latlon(ds):
-        """Rename latitude/longitude coords/dims to lat/lon if needed."""
+    def normalize_latlon(
+        ds: xr.Dataset | xr.DataArray,
+    ) -> xr.Dataset | xr.DataArray:
+        """
+        Normalize latitude and longitude names to `lat` and `lon`.
+
+        Parameters:
+            ds: xr.Dataset | xr.DataArray
+                The object whose coordinate names should be normalized.
+
+        Returns:
+            normalized_dataset: xr.Dataset | xr.DataArray
+                The normalized dataset or data array.
+        """
         rename = {}
         for old, new in [("latitude", "lat"), ("longitude", "lon")]:
             if old in ds.dims or old in ds.coords:

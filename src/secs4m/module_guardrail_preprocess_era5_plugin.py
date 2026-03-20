@@ -14,8 +14,9 @@
 """
 import os
 import re
+from collections.abc import Sequence
+from typing import TypedDict
 
-# --- CDO setup ---
 try:
     from cdo import Cdo
 
@@ -30,10 +31,43 @@ weather_vars = ["tasmin", "tasmax", "pr"]
 temp_res = "day"
 
 
-def matches_any_var(text: str, vars_filter) -> bool:
+class EraPreprocessingResult(TypedDict):
     """
-    Return True if 'text' contains any variable as a token.
-    Token boundaries are non-alphanumeric chars (so _ . - / are separators).
+    Result record for a single ERA5 preprocessing step.
+
+    Parameters:
+        filepath: str
+            The original input filepath.
+        year: int
+            The year extracted from the filepath group.
+        outfile: str
+            The produced preprocessed filepath.
+        status: str
+            The processing status for the file.
+
+    Returns:
+        None
+    """
+
+    filepath: str
+    year: int
+    outfile: str
+    status: str
+
+
+def matches_any_var(text: str, vars_filter: Sequence[str] | None) -> bool:
+    """
+    Check whether the input text contains any requested variable token.
+
+    Parameters:
+        text: str
+            The text that will be searched for variable names.
+        vars_filter: Sequence[str] | None
+            The variable names that should be matched in the text.
+
+    Returns:
+        has_match: bool
+            True if at least one variable token is found.
     """
     low = (text or "").lower()
     for v in vars_filter or []:
@@ -43,11 +77,32 @@ def matches_any_var(text: str, vars_filter) -> bool:
     return False
 
 
-# Cut the files to the specific extent, now with vars_filter support ---
-def crop_era(flpth, year, preprocessed_dir, vars_filter=weather_vars):
+def crop_era(
+    flpth: str,
+    year: int,
+    preprocessed_dir: str,
+    vars_filter: Sequence[str] | None = weather_vars,
+) -> str:
+    """
+    Crop a single ERA5 file to the target spatial extent.
+
+    Parameters:
+        flpth: str
+            The path to the ERA5 NetCDF file to be cropped.
+        year: int
+            The target year that must be present in the filename.
+        preprocessed_dir: str
+            The directory in which the preprocessed file will be written.
+        vars_filter: Sequence[str] | None
+            Optional variable names that must match the filename.
+
+    Returns:
+        outfile: str
+            The output filepath, or an empty string if the file
+            does not match the filter.
+    """
     outfile = ""
     coords = "-20,67,25,80"  # roughly Europe
-    # Must match year *and* one of the requested variables, if provided
     if ("_" + str(year)) in flpth and (
         vars_filter is None or matches_any_var(flpth, vars_filter)
     ):
@@ -62,11 +117,18 @@ def crop_era(flpth, year, preprocessed_dir, vars_filter=weather_vars):
     return outfile
 
 
-def common_year_from_filepaths(paths):
+def common_year_from_filepaths(paths: Sequence[str]) -> int:
     """
-    Given filepaths whose basenames contain a date range like YYYYMMDD-YYYYMMDD,
-    return the common year if all files are for the same single year.
-    Raises ValueError otherwise.
+    Extract the common year from a sequence of ERA5 file paths.
+
+    Parameters:
+        paths: Sequence[str]
+            The file paths whose basenames contain a date range of
+            the form YYYYMMDD-YYYYMMDD.
+
+    Returns:
+        year: int
+            The common year found across all provided file paths.
     """
     if not paths:
         raise ValueError("No filepaths provided.")
@@ -92,25 +154,26 @@ def common_year_from_filepaths(paths):
 
 
 def run_preprocessing_era(
-    reanalysis_filepaths, preprocessed_dir, vars_filter=weather_vars
-):
+    reanalysis_filepaths: Sequence[str],
+    preprocessed_dir: str,
+    vars_filter: Sequence[str] | None = weather_vars,
+) -> list[str]:
     """
-    Main entry point to be called from another script.
+    Preprocess the requested ERA5 input files.
 
-    Parameters
-    ----------
-    reanalysis_filepaths : sequence of str
-        List/tuple of full paths to the NetCDF files (tasmin, tasmax, pr).
-    vars_filter : list of str, optional
-        Variable names to match in filenames. Defaults to global `weather_vars`.
+    Parameters:
+        reanalysis_filepaths: Sequence[str]
+            The full paths to the ERA5 NetCDF files.
+        preprocessed_dir: str
+            The directory in which the preprocessed files will be stored.
+        vars_filter: Sequence[str] | None
+            Optional variable names used to filter filenames.
 
-    Returns
-    -------
-    list of str
-        Preprocessed output filepaths in the same order as the input.
-        (If a file does not match, its entry may be an empty string.)
+    Returns:
+        output_filepaths: list[str]
+            The preprocessed file paths in the same order as the input.
     """
-    results = []  # collect a simple log of what happened
+    results: list[EraPreprocessingResult] = []
 
     year = common_year_from_filepaths(reanalysis_filepaths)
     print(year)
@@ -134,5 +197,5 @@ def run_preprocessing_era(
         )
 
     print("\nDone.")
-    # Return only the output filepaths, in order
-    return [r["outfile"] for r in results]
+    output_filepaths = [r["outfile"] for r in results]
+    return output_filepaths
