@@ -1,4 +1,5 @@
 REM SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+REM
 REM SPDX-License-Identifier: CC-BY-4.0
 
 @ECHO OFF
