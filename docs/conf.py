@@ -14,44 +14,35 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
+import os
 import sys
 from pathlib import Path
 
-from sphinx.application import Sphinx
 from sphinx.ext import apidoc
 
-DOCS_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = DOCS_DIR.parent
-SRC_DIR = PROJECT_ROOT / "src"
-PACKAGE_DIR = SRC_DIR / "secs4m"
-API_DIR = DOCS_DIR / "api"
+sys.path.insert(0, os.path.abspath(".."))
 
-sys.path.insert(0, str(PROJECT_ROOT))
+if not os.path.exists("_static"):
+    os.makedirs("_static")
 
-if not (DOCS_DIR / "_static").exists():
-    (DOCS_DIR / "_static").mkdir()
+# isort: off
+sys.path.insert(0, os.path.abspath("../src"))
+import secs4m
 
-sys.path.insert(0, str(SRC_DIR))
+# isort: on
 
 
-def generate_apidoc(_: object) -> None:
-    """Generate the API reference stubs for the secs4m package."""
+def generate_apidoc(app):
+    appdir = Path(app.__file__).parent
     apidoc.main(
-        [
-            "-f",
-            "-M",
-            "-e",
-            "-T",
-            "-o",
-            str(API_DIR),
-            str(PACKAGE_DIR),
-        ]
+        ["-fMEeTo", str(api), str(appdir), str(appdir / "migrations" / "*")]
     )
 
 
-def setup(app: Sphinx) -> None:
-    """Register documentation build hooks."""
-    app.connect("builder-inited", generate_apidoc)
+api = Path("api")
+
+if not api.exists():
+    generate_apidoc(secs4m)
 
 
 # -- Plugin information -----------------------------------------------------

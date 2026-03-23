@@ -10,9 +10,14 @@ wrapper to consume.
 """
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
-from .pipeline import feed_secs4m
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from secs4m.pipeline import feed_secs4m
+else:
+    from .pipeline import feed_secs4m
 
 
 def main(config_path: str) -> None:
