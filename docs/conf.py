@@ -52,12 +52,12 @@ project = "secs4m"
 author = "Odysseas Vlachopoulos"
 
 
-linkcheck_ignore = [
-    # we do not check link of the secs4m as the
-    # badges might not yet work everywhere. Once secs4m
-    # is settled, the following link should be removed
-    r"https://.*secs4m"
-]
+# linkcheck_ignore = [
+#     # we do not check link of the secs4m as the
+#     # badges might not yet work everywhere. Once secs4m
+#     # is settled, the following link should be removed
+#     r"https://.*secs4m"
+# ]
 
 
 # -- General configuration ---------------------------------------------------
