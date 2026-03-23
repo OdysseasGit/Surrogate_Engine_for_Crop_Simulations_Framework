@@ -15,15 +15,6 @@ BLUE := \033[34m
 BOLD := \033[1m
 RESET := \033[0m
 
-define BROWSER_PYSCRIPT
-import os, webbrowser, sys
-
-from urllib.request import pathname2url
-
-webbrowser.open("file://" + pathname2url(os.path.abspath(sys.argv[1])))
-endef
-export BROWSER_PYSCRIPT
-
 define PRINT_HELP_PYSCRIPT
 import re, sys
 
@@ -35,7 +26,6 @@ for line in sys.stdin:
 endef
 export PRINT_HELP_PYSCRIPT
 
-BROWSER := python -c "$$BROWSER_PYSCRIPT"
 PYTHON := venv/bin/python
 PIP := venv/bin/pip
 TOX := venv/bin/tox
@@ -97,14 +87,14 @@ test-all: test test-docs ## run tests and test the docs
 
 coverage: ## check code coverage quickly, with local venv
 	$(PYTHON) -m pytest --cov src/secs4m --cov-report=html
-	$(BROWSER) htmlcov/index.html
 
 docs: ## generate Sphinx HTML documentation, including API docs
+	cp CHANGELOG.md docs/changelog.md
 	$(MAKE) -C docs clean SPHINXBUILD=../$(SPHINXBUILD)
 	$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)
-	$(BROWSER) docs/_build/html/index.html
 
 test-docs: ## generate Sphinx HTML documentation, including API docs
+	cp CHANGELOG.md docs/changelog.md
 	$(MAKE) -C docs clean SPHINXBUILD=../$(SPHINXBUILD)
 	$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)
 	$(MAKE) -C docs linkcheck SPHINXBUILD=../$(SPHINXBUILD)

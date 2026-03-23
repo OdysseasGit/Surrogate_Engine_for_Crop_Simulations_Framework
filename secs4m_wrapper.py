@@ -45,7 +45,7 @@ class Secs4M(plugin.PluginAbstract):
     ######################################################
 
     # [MANDATORY]: Version of the secs4m plugin (major, minor, patch) * Mandatory
-    __version__ = (2603, 0, 0)
+    __version__ = (2603, 1, 1)
     # [MANDATORY]: Short Description of the secs4m plugin * Mandatory
     __short_description__: str = (
         "Run SECS4M surrogate model on ERA5/E-OBS inputs."

@@ -58,12 +58,13 @@ results back into the Databrowser.
 maxdepth: 1
 caption: "Contents:"
 ---
-background
 overview
+background
 setup
 api
-license
+changelog
 contributing
+license
 ```
 
 
