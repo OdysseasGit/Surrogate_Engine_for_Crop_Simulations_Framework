@@ -91,6 +91,7 @@ class Secs4M(plugin.PluginAbstract):
                 "time_frequency": ["1day"],
                 "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],
+                "project": ["reanalysis", "user-b381971"],
             },
         ),
         SolrField(
@@ -102,6 +103,7 @@ class Secs4M(plugin.PluginAbstract):
                 "time_frequency": ["1day"],
                 "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],
+                "project": ["reanalysis", "user-b381971"],
             },
         ),
         SolrField(
@@ -113,6 +115,7 @@ class Secs4M(plugin.PluginAbstract):
                 "time_frequency": ["1day"],
                 "variable": ["tasmax", "tasmin", "pr", "tx", "tn", "rr"],
                 "experiment": ["eobs", "era5"],
+                "project": ["reanalysis", "user-b381971"],
             },
         ),
         CacheDirectory(
