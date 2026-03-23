@@ -42,17 +42,22 @@ This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate c
 - `plugin-paths.yml`
   Absolute paths required by the pipeline (land-sea mask, XCES E-OBS reference file).
 
-## Inputs and Solr facet parameters (ClimXtreme portal dropdowns)
-
-The portal (and CLI) expose Solr facets as dropdowns through `SolrField(...)` parameters in the wrapper:
+## Input parameters:
 
 - `year` (mandatory)
-- `project` (mandatory) — typically `reanalysis` (ERA5) or `observations` (E-OBS)
-- `product` (mandatory) — typically `reanalysis` (ERA5) or `grid` (E-OBS)
-- `experiment` (mandatory) — `era5` or `eobs`
+- `project` (mandatory, Solrfield) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
+- `product` (mandatory, Solrfield) —  `reanalysis` (ERA5) or `grid` (E-OBS)
+- `experiment` (mandatory, Solrfield) — `era5` or `eobs`
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
+
+> ⚠️ **Note:** ⚠️
+>
+> currently the plugin only works with these 2 datasets:
+> - ERA5
+> - 0.25deg version of EOBS indexed under `project=user-b381971`
+
 
 ### Variable mapping
 The wrapper resolves different variable names depending on experiment:
@@ -73,19 +78,19 @@ The wrapper resolves different variable names depending on experiment:
 The pipeline produces one NetCDF per run, typically:
 `<outputdir>/<year>_TWSO_SECS4M_<experiment>.nc`
 
-The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`) and can call `add_output_to_databrowser(...)` to index the result in Solr.
+The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`)
+and calls `add_output_to_databrowser(...)` to index the result in Solr.
 
 ### How outputs appear in Solr
 When indexing via `add_output_to_databrowser`, FREVA enforces:
-- **project**: `user-<unix_user>` (e.g. `user-b381971`)
+- **project**: `user-<$USER>`
+- **product**: constructed as `<input_project>.<product_arg>`
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
-- **product**: constructed as `<input_project>.<product_arg>`
 
 In the current wrapper, `product_arg` is set to `secs4m_<experiment>` so you will see products like:
 - `reanalysis.secs4m_era5`
-- `observations.secs4m_eobs`
-
+- `user-b381971.secs4m_eobs`
 
 
 ## Connection and Module Loading
@@ -169,12 +174,12 @@ The plugin parameters are `key=value`:
 
 - ERA5 example:
     ```bash
-    freva plugin Secs4MPlugin year=2001 project=reanalysis product=reanalysis experiment=era5
+    freva plugin Secs4M year=2001 project=reanalysis product=reanalysis experiment=era5
     ```
 
 - E-OBS example:
     ```bash
-    freva plugin Secs4MPlugin year=2001 project=observations product=grid experiment=eobs
+    freva plugin Secs4M year=2001 project=user-b381971 product=grid experiment=eobs
     ```
 
 
@@ -189,16 +194,10 @@ cd secs4m
 make env
 ```
 
-More detailed installation instructions my be found in the [docs](https://secs4m.readthedocs.io/en/latest/installation.html).
-
-
-[source code]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m
-[docs]: https://secs4m.readthedocs.io/en/latest/installation.html
-
-
+More detailed installation instructions my be found in the [docs](https://secs4m-585452.gitlab-pages.dkrz.de/docs/setup.html).
 
 For more information on how to contribute to the plugin as well as important details
-regarding standards and license management check the [contributing guide][contributing].
+regarding standards and license management check the [contributing guide](https://secs4m-585452.gitlab-pages.dkrz.de/docs/contributing.html).
 
 
 ## Technical note
@@ -216,42 +215,9 @@ The plugin code and configuration are currently managed as proprietary via
 `LicenseRef-Proprietary`, while documentation-oriented files are managed under
 `CC-BY-4.0`.
 
-### License management
-
-License management is handled with [`reuse`](https://reuse.readthedocs.io/).
-The repository uses SPDX headers for normal text files and `.license` sidecars
-for binary or data-heavy files such as NetCDF, GRIB, HDF5, shapefiles, and
-other typical climatological assets.
-
-The main source of truth is [CITATION.cff](./CITATION.cff). The helper script
-at [`.reuse/generate_license_metadata.py`](./.reuse/generate_license_metadata.py)
-reads the author and project license information from there and updates the
-repository metadata accordingly.
-
-To apply or refresh the license metadata, run:
-
-```bash
-make reuse-annotate
-```
-
-To remove generated `.license` sidecars again, run:
-
-```bash
-make clean-license
-```
-
-If the project license changes later, update the license field in
-[CITATION.cff](./CITATION.cff), adjust the corresponding text in
-[`LICENSES/`](./LICENSES), and run `make reuse-annotate` again.
-
-If you have any questions on this, please have a look into the
-[contributing guide][contributing] or contact the maintainers of `secs4m`.
-[contributing]: https://secs4m.readthedocs.io/en/latest/contributing.html
-
 The NetCDF metadata written by the plugin currently contains
 `GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secs4m/module_add_metadata_plugin.py)
 for the exact metadata template.
-
 
 ## Contact
 

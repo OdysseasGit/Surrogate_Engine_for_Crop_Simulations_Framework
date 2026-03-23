@@ -95,5 +95,5 @@ are:
 - E-OBS example:
 
   ```bash
-  freva plugin Secs4MPlugin year=2001 project=observations product=grid experiment=eobs
+  freva plugin Secs4MPlugin year=2001 project=user-b381971 product=grid experiment=eobs
   ```

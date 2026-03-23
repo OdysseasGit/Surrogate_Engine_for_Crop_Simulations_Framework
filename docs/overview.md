@@ -58,19 +58,22 @@ lay of the land before going deeper into setup details or the API reference.
   Project-specific absolute paths needed by the pipeline, such as the land-sea
   mask and the XCES E-OBS reference file.
 
-## Inputs and Solr facet parameters
-
-The portal and CLI expose Solr facets through `SolrField(...)` parameters in
-the wrapper. In practice, these are the main inputs you provide when launching
-a run:
+## Input parameters
 
 - `year` (mandatory)
-- `project` (mandatory) — typically `reanalysis` (ERA5) or `observations` (E-OBS)
-- `product` (mandatory) — typically `reanalysis` (ERA5) or `grid` (E-OBS)
+- `project` (mandatory) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
+- `product` (mandatory) — `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory) — `era5` or `eobs`
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
+
+> ⚠️ **Note:** ⚠️
+>
+> currently the plugin only works with these 2 datasets:
+> - ERA5
+> - 0.25deg version of EOBS indexed under `project=user-b381971`
+
 
 ### Variable mapping
 
@@ -90,19 +93,15 @@ locate a few fixed resources used during the workflow:
 
 ## Output products and Databrowser indexing
 
-Each run produces one NetCDF file, typically named:
+The pipeline produces one NetCDF per run, typically:
 `<outputdir>/<year>_TWSO_SECS4M_<experiment>.nc`
 
-The wrapper reads the final path from `result_path.txt` written by
-`compute_secs4m.py` and can then call `add_output_to_databrowser(...)` to push
-the result back into Solr.
+The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`)
+and calls `add_output_to_databrowser(...)` to index the result in Solr.
 
 ### How outputs appear in Solr
-
-When indexing via `add_output_to_databrowser`, FREVA applies a few naming
-conventions:
-
-- **project**: `user-<unix_user>` (e.g. `user-b381971`)
+When indexing via `add_output_to_databrowser`, FREVA enforces:
+- **project**: `user-<$USER>`
 - **product**: constructed as `<input_project>.<product_arg>`
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
@@ -111,4 +110,4 @@ In the current wrapper, `product_arg` is set to `secs4m_<experiment>`, so the in
 products appear with names such as:
 
 - `reanalysis.secs4m_era5`
-- `observations.secs4m_eobs`
+- `user-b381971.secs4m_eobs`

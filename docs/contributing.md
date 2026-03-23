@@ -108,10 +108,11 @@ You can skip the pre-commit checks with `git commit --no-verify` but note that t
 If you want to create new files, you need to set license and copyright
 statements correctly. We use `reuse` to check that the licenses are
 correctly encoded. The repository uses the helper script at
-`.reuse/generate_license_metadata.py`, which reads the project metadata from
-`CITATION.cff`, applies SPDX headers to normal text files, and creates
+`.reuse/add_license.py`, which reads the license information from
+`.reuse/shortcuts.yaml`, applies SPDX headers to normal text files, and creates
 `.license` sidecars for binary or data-heavy files where inline headers are not
-practical.
+practical.  `.reuse/autofill.yaml`
+sets the classification and exclusion rules of files/folders.
 
 If you add or modify files and want to refresh the license metadata, run
 
@@ -134,8 +135,8 @@ make clean-license
 ```
 
 If the project license changes later, update the `license` field in
-`CITATION.cff`, adjust the corresponding text in `LICENSES/`, and run
-`make reuse-annotate` again.
+`CITATION.cff`, adjust the corresponding text in `LICENSES/`
+and `.reuse/shortcuts.yaml`, and run `make reuse-annotate` again.
 
 If you have any questions on how licenses are handled, please do not hesitate
 to contact the maintainers of _secs4m_.
@@ -159,8 +160,8 @@ your fork on gitlab.
 
 ## Updating the skeleton for this package
 
-This package has been generated from the template
-https://gitlab.dkrz.de/freva/plugins4freva/freva-plugin-template.git.
+This package has been generated from the [template](
+https://gitlab.dkrz.de/freva/plugins4freva/freva-plugin-template.git).
 
 See the template repository for instructions on how to update the skeleton for
 this package.
