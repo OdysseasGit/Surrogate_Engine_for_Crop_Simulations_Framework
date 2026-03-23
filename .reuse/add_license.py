@@ -18,6 +18,9 @@ It supports two modes:
 REUSE is responsible for deciding whether a file gets an inline SPDX header
 or a ``.license`` sidecar, using ``--fallback-dot-license``.
 
+The script also ensures that the required license texts referenced by the
+configured shortcuts exist in ``LICENSES/``.
+
 Usage::
 
     python .reuse/add_license.py [docs|code|supp] file...
@@ -37,6 +40,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SHORTCUTS_FILE = REPO_ROOT / ".reuse" / "shortcuts.yaml"
 AUTOFILL_FILE = REPO_ROOT / ".reuse" / "autofill.yaml"
+LICENSES_DIR = REPO_ROOT / "LICENSES"
 
 
 def load_yaml(path: Path) -> dict:
@@ -81,9 +85,10 @@ def parse_args() -> argparse.Namespace:
         "mode",
         help=(
             "Operation mode:\n"
-            "   - Use one of the configured shortcut names (for example: docs, code, "
-            "supp) explicitly.\n"
-            "   - Use 'autofill' to apply shortcuts automatically to the whole repository."
+            "   - Use one of the configured shortcut names (for example: docs, "
+            "code, supp) explicitly.\n"
+            "   - Use 'autofill' to apply shortcuts automatically to the whole "
+            "repository."
         ),
     )
     parser.add_argument(
@@ -190,7 +195,7 @@ def build_cmd(shortcut: dict, files: list[Path]) -> list[str]:
 
     Returns:
         cmd: list[str]
-        Command argument list suitable for ``subprocess.run``.
+            Command argument list suitable for ``subprocess.run``.
     """
     cmd = ["reuse", "annotate", "--fallback-dot-license"]
 
@@ -203,6 +208,88 @@ def build_cmd(shortcut: dict, files: list[Path]) -> list[str]:
 
     cmd += [path.as_posix() for path in files]
     return cmd
+
+
+def iter_shortcut_licenses(shortcuts: dict) -> set[str]:
+    """Collect license identifiers referenced by configured shortcuts.
+
+    Parameters:
+        shortcuts: dict
+            Shortcut definitions loaded from ``.reuse/shortcuts.yaml``.
+
+    Returns:
+        set[str]
+            Set of SPDX license identifiers referenced by shortcuts.
+    """
+    licenses: set[str] = set()
+    for shortcut in shortcuts.values():
+        license_id = shortcut.get("license")
+        if license_id:
+            licenses.add(str(license_id))
+    return licenses
+
+
+def ensure_license_texts(shortcuts: dict, check: bool) -> None:
+    """Ensure that all required license texts exist in ``LICENSES/``.
+
+    For standard SPDX licenses, missing license texts are downloaded with
+    ``reuse download``. For custom ``LicenseRef-*`` licenses, the text file
+    must already exist in ``LICENSES/``.
+
+    Parameters:
+        shortcuts: dict
+            Shortcut definitions loaded from ``.reuse/shortcuts.yaml``.
+        check: bool
+            If True, print planned actions instead of writing files.
+
+    Returns:
+        None
+    """
+    license_ids = sorted(iter_shortcut_licenses(shortcuts))
+    if not license_ids:
+        return
+
+    actions: list[str] = []
+
+    if not LICENSES_DIR.exists():
+        actions.append(
+            f"mkdir -p {LICENSES_DIR.relative_to(REPO_ROOT).as_posix()}"
+        )
+        if not check:
+            LICENSES_DIR.mkdir(exist_ok=True)
+
+    for license_id in license_ids:
+        license_file = LICENSES_DIR / f"{license_id}.txt"
+        rel_license_file = license_file.relative_to(REPO_ROOT).as_posix()
+
+        if license_file.exists():
+            continue
+
+        if license_id.startswith("LicenseRef-"):
+            raise SystemExit(
+                f"Missing custom license text: {rel_license_file}. "
+                f"Please create this file manually for {license_id}."
+            )
+
+        actions.append(f"reuse download {license_id}")
+        if not check:
+            try:
+                subprocess.run(
+                    ["reuse", "download", license_id],
+                    cwd=REPO_ROOT,
+                    check=True,
+                )
+            except FileNotFoundError as exc:
+                raise SystemExit("Error: `reuse` not found in PATH.") from exc
+            except subprocess.CalledProcessError as exc:
+                raise SystemExit(
+                    f"Could not download license text for {license_id}. "
+                    f"Please add {rel_license_file} manually."
+                ) from exc
+
+    if check:
+        for action in actions:
+            print(action)
 
 
 def run_reuse(shortcut: dict, files: list[Path], check: bool) -> None:
@@ -242,8 +329,8 @@ def apply_explicit(
 ) -> None:
     """Apply one explicit shortcut to the given files.
 
-    Parameters: str
-        mode:
+    Parameters:
+        mode: str
             Shortcut name selected on the command line.
         files: list[str]
             Files to annotate.
@@ -313,6 +400,7 @@ def main() -> int:
     """
     args = parse_args()
     shortcuts = load_yaml(SHORTCUTS_FILE)
+    ensure_license_texts(shortcuts, args.check)
 
     if args.mode == "autofill":
         if args.files:
