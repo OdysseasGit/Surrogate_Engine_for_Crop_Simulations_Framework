@@ -121,59 +121,60 @@ lint:
 #     when: always
 #     paths:
 #       - build/func_test
-# prod-test:
-#   id_tokens:
-#     SITE_ID_TOKEN:
-#       aud: https://gitlab.dkrz.de
-#   tags:
-#     - levante
-#   variables:
-#     ACCOUNT: bm1159
-#     #####################################################
-#     # The following parameters are for the scheduler
-#     # If you need to change the scheduler parameters,
-#     # to fit your needs please change the following
-#     #####################################################
-#     SCHEDULER_PARAMETERS: "--account=$ACCOUNT --partition=shared --mem=16G"
-#   script:
-#     #####################################################
-#     # This is how you can run your plugin in the production
-#     # environment.
-#     # REPLACE THE FOLLOWING LINES WITH YOUR OWN CONFIGURATION
-#     #####################################################
 
-#     - module load clint regiklim-ces
-#     - curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
-#     - eval "$(bin/micromamba shell hook --shell bash)"
-#     - make micromamba-dep-install
-#     - micromamba activate ./plugin_env
-#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
-#     - freva-plugin --list
-#     - freva-plugin secs4m caption="secs4m production test from CI piepline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
-#     #####################################################
+prod-test:
+  id_tokens:
+    SITE_ID_TOKEN:
+      aud: https://gitlab.dkrz.de
+  tags:
+    - levante
+  variables:
+    ACCOUNT: bm1159
+    #####################################################
+    # The following parameters are for the scheduler
+    # If you need to change the scheduler parameters,
+    # to fit your needs please change the following
+    #####################################################
+    SCHEDULER_PARAMETERS: "--account=$ACCOUNT --partition=shared --mem=16G"
+  script:
+    #####################################################
+    # This is how you can run your plugin in the production
+    # environment.
+    # REPLACE THE FOLLOWING LINES WITH YOUR OWN CONFIGURATION
+    #####################################################
 
-#     - export PROJECT_DIR=/work/$ACCOUNT/regiklim-work/$GITLAB_USER_LOGIN/regiklim-ces/output/secs4m # CHANGE THIS LINE TO YOUR OWN PROJECT DIRECTORY
-#     - FREVA_JOB_ID=$(ls -t $PROJECT_DIR | head -n 1) # DON'T CHANGE THIS LINE
-#     - export JOB_URL=https://www-regiklim.dkrz.de/history/$FREVA_JOB_ID/results/ # CHANGE THIS LINE TO YOUR OWN PROJECT URL
-#     #####################################################
-#     # PLEASE DON'T CHANGE THE FOLLOWING LINES
-#     #
-#     # This part is basically designed to redirect the
-#     # user to the Freva evaluation system.
-#     #####################################################
-#     - mkdir -p build/prod_test
-#     - cd $PROJECT_DIR/$FREVA_JOB_ID
-#     - echo "<!DOCTYPE html><html><head>" >> index.html
-#     - echo "<meta http-equiv=\"refresh\" content=\"0; url=$JOB_URL\">" >> index.html
-#     - echo "<title>Redirecting...</title>" >> index.html
-#     - echo "</head><body>" >> index.html
-#     - echo "<p>If you are not redirected, <a href=\"$JOB_URL\">click here</a>.</p>" >> index.html
-#     - echo "</body></html>" >> index.html
-#     - cp -r * $CI_PROJECT_DIR/build/prod_test
-#   artifacts:
-#     when: always
-#     paths:
-#       - build/prod_test
+    - module load clint xces
+    - curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
+    - eval "$(bin/micromamba shell hook --shell bash)"
+    - make micromamba-dep-install
+    - micromamba activate ./plugin_env
+    - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
+    - freva-plugin --list
+    - freva-plugin secs4m year=2024 project=user-b381971 product=grid experiment=eobs caption="secs4m production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
+    #####################################################
+
+    - export PROJECT_DIR=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test
+    - FREVA_JOB_ID=$(ls -t $PROJECT_DIR | head -n 1) # DON'T CHANGE THIS LINE
+    - export JOB_URL=https://www.xces.dkrz.de/history/$FREVA_JOB_ID/results/ ## 🔔NOTE: CHANGE THIS LINE TO YOUR OWN PROJECT URL
+    #####################################################
+    # PLEASE DON'T CHANGE THE FOLLOWING LINES
+    #
+    # This part is basically designed to redirect the
+    # user to the Freva evaluation system.
+    #####################################################
+    - mkdir -p build/prod_test
+    - cd $PROJECT_DIR/$FREVA_JOB_ID
+    - echo "<!DOCTYPE html><html><head>" >> index.html
+    - echo "<meta http-equiv=\"refresh\" content=\"0; url=$JOB_URL\">" >> index.html
+    - echo "<title>Redirecting...</title>" >> index.html
+    - echo "</head><body>" >> index.html
+    - echo "<p>If you are not redirected, <a href=\"$JOB_URL\">click here</a>.</p>" >> index.html
+    - echo "</body></html>" >> index.html
+    - cp -r * $CI_PROJECT_DIR/build/prod_test
+  artifacts:
+    when: always
+    paths:
+      - build/prod_test
 
 # unit-test:
 #   stage: test
@@ -226,7 +227,7 @@ pages:
   needs:
     - test-docs
     # - func-test
-    # - prod-test
+    - prod-test
     # - unit-test
   script:
     - mkdir -p public/docs
@@ -236,8 +237,8 @@ pages:
     # - cp -r build/func_test/* public/func_test/
     # - mkdir -p public/htmlcov
     # - cp -r htmlcov/* public/htmlcov/
-    # - mkdir -p public/prod_test
-    # - cp -r build/prod_test/* public/prod_test/
+    - mkdir -p public/prod_test
+    - cp -r build/prod_test/* public/prod_test/
   artifacts:
     paths:
     - public

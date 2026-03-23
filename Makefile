@@ -135,7 +135,7 @@ venv-install: clean  ## install the package in a virtual environment, for local 
 	venv/bin/pre-commit install
 
 micromamba-dep-install: clean ## install a conda environment so-called plugin_env, for CI/CD
-	bin/micromamba env create --override-channels --channel conda-forge --prefix ./plugin_env -f secs4m-env.yml -y
+	bin/micromamba env create --override-channels --channel conda-forge --prefix ./plugin_env -f $(ENV_FILE) -y
 
 prepare-freva: clean ## prepare the configuration files for FREVA, for CI/CD
 	python -m pytest src/tests/test_config_updates.py::test_prepare_freva -s
