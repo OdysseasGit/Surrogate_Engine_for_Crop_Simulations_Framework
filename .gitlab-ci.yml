@@ -150,7 +150,7 @@ prod-test:
     - micromamba activate ./plugin_env
     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
     - freva-plugin --list
-    - freva-plugin secs4m year=2024 project=user-b381971 product=grid experiment=eobs output=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test caption="secs4m production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
+    - freva-plugin secs4m year=2024 project=user-b381971 product=grid experiment=eobs outputdir=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test caption="secs4m production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
     #####################################################
 
     - export PROJECT_DIR=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test
