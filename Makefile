@@ -114,7 +114,7 @@ test-docs: ## generate Sphinx HTML documentation, including API docs
 	$(MAKE) -C docs linkcheck SPHINXBUILD=../$(SPHINXBUILD)
 
 reuse-annotate: ## generate REUSE .license sidecars and required license texts
-	$(PYTHON) .reuse/generate_license_metadata.py
+	$(PYTHON) .reuse/add_license.py autofill
 	$(PYTHON) -m reuse lint
 
 clean-license: ## remove generated REUSE .license sidecar files
