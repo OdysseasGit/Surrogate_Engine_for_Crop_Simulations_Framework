@@ -48,6 +48,7 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 - `project` (mandatory, Solrfield) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
 - `product` (mandatory, Solrfield) —  `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory, Solrfield) — `era5` or `eobs`
+- `crop_type` (mandatory) — crop type specific SECS surrogate model (e.g. SECS4M for maize)
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
@@ -57,6 +58,12 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 > currently the plugin only works with these 2 datasets:
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
+>
+> The SECS model can handle input datasets with spatial resolution of 0.25 degrees
+> or coarser, **but not finer resolutions.**
+>
+> Due to the training setup, the supported input domain is the extended European
+> region, roughly spanning longitudes 20°W to 67°E and latitudes 25°S to 80°N.
 
 
 ### Variable mapping
@@ -77,6 +84,15 @@ The wrapper resolves different variable names depending on experiment:
 
 The pipeline produces one NetCDF per run, typically:
 `<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
+
+> ⚠️ **Note:** ⚠️
+>
+> The output domain is a cropped European window:
+>
+> | dataset | (lon_min, lon_max, lat_min, lat_max) |
+> |---|---|
+> | EOBS | (-24.95, 45.45, 25.05, 71.45) |
+> | ERA5 | (-20, 67, 25, 80) |
 
 The wrapper reads the produced path from `result_path.txt` (written by `compute_secs.py`)
 and calls `add_output_to_databrowser(...)` to index the result in Solr.

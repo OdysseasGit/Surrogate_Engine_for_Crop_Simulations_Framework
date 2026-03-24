@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# General overview
+# Plugin overview
 
 This page is meant as a quick orientation guide to the plugin. It gives a
 high-level view of the workflow, points out the main building blocks in the
@@ -64,6 +64,7 @@ lay of the land before going deeper into setup details or the API reference.
 - `project` (mandatory) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
 - `product` (mandatory) — `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory) — `era5` or `eobs`
+- `crop_type` (mandatory) — crop type specific SECS surrogate model (e.g. SECS4M for maize)
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
@@ -73,7 +74,12 @@ lay of the land before going deeper into setup details or the API reference.
 > currently the plugin only works with these 2 datasets:
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
-
+>
+> The SECS model can handle input datasets with spatial resolution of 0.25 degrees
+> or coarser, **but not finer resolutions.**
+>
+> Due to the training setup, the supported input domain is the extended European
+> region, roughly spanning longitudes 20°W to 67°E and latitudes 25°S to 80°N.
 
 ### Variable mapping
 
@@ -95,6 +101,15 @@ locate a few fixed resources used during the workflow:
 
 The pipeline produces one NetCDF per run, typically:
 `<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
+
+> ⚠️ **Note:** ⚠️
+>
+> The output domain is a cropped European window:
+>
+> | dataset | (lon_min, lon_max, lat_min, lat_max) |
+> |---|---|
+> | EOBS | (-24.95, 45.45, 25.05, 71.45) |
+> | ERA5 | (-20, 67, 25, 80) |
 
 The wrapper reads the produced path from `result_path.txt` (written by `compute_secs.py`)
 and calls `add_output_to_databrowser(...)` to index the result in Solr.
