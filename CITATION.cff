@@ -1,18 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "SECS"
 authors:
-  # list author information. see
-  # https://github.com/citation-file-format/citation-file-format/blob/main/schema-guide.md#definitionsperson
-  # for metadata
   - family-names: "Vlachopoulos"
     given-names: "Odysseas"
-    affiliation: "Justus-Liebig-Universitaet Giessen - JLU"
-    # orcid: null
+	affiliation: "Justus-Liebig-Universitaet Giessen - JLU"
+    orcid: "https://orcid.org/0000-0002-5407-3024"
     email: "odysseas.vlachopoulos@zeu.uni-giessen.de"
-cff-version: 1.2.0
-message: "If you use this software, please cite it using these metadata."
-title: "secs4m"
-license: 'proprietary'
-repository-code: "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
-url: "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
+
+license: GPL-3.0-or-later
+
+repository-code: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
+url: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
 contact:
   # list maintainer information. see
   # https://github.com/citation-file-format/citation-file-format/blob/main/schema-guide.md#definitionsperson
@@ -20,7 +19,15 @@ contact:
   - family-names: "Vlachopoulos"
     given-names: "Odysseas"
     affiliation: "Justus-Liebig-Universitaet Giessen - JLU"
-    # orcid: null
+    orcid: "https://orcid.org/0000-0002-5407-3024"
     email: "odysseas.vlachopoulos@zeu.uni-giessen.de"
-abstract: |
-  secs4m
+
+abstract: >-
+  Licensing note: the software source code and NetCDF (*.nc) files in this
+  repository are licensed under the GNU General Public License v3.0 or later,
+  while the documentation is licensed under the Creative Commons
+  Attribution-ShareAlike 4.0 International license.
+keywords:
+  - software
+  - netcdf
+  - documentation
