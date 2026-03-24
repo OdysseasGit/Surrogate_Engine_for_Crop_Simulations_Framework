@@ -9,10 +9,10 @@ authors:
     email: "odysseas.vlachopoulos@zeu.uni-giessen.de"
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
-title: "secs4m"
+title: "secs"
 license: 'proprietary'
-repository-code: "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
-url: "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
+repository-code: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
+url: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
 contact:
   # list maintainer information. see
   # https://github.com/citation-file-format/citation-file-format/blob/main/schema-guide.md#definitionsperson
@@ -23,4 +23,4 @@ contact:
     # orcid: null
     email: "odysseas.vlachopoulos@zeu.uni-giessen.de"
 abstract: |
-  secs4m
+  secs

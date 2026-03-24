@@ -147,7 +147,7 @@ cython_debug/
 static/
 
 docs/api
-secs4m/migrations/00*.py
+secs/migrations/00*.py
 docs/_static/orcid.*
 
 

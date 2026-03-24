@@ -4,9 +4,9 @@
 
 """
 
-# Title: Freva plugin wrapper for running the SECS4M surrogate crop model.
+# Title: Freva plugin wrapper for running the SECS surrogate crop model.
 # Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
+# Project: SECS FREVA PLUGIN
 
 """
 
@@ -33,29 +33,29 @@ from evaluation_system.api.parameters import (
     Integer,
 )
 from evaluation_system.api.parameters import ParameterDictionary as ParamDict
-from evaluation_system.api.parameters import SolrField
+from evaluation_system.api.parameters import SelectField, SolrField
 from evaluation_system.misc import logger
 from evaluation_system.model.user import User
 from freva_client import databrowser
 
 
-class Secs4M(plugin.PluginAbstract):
+class Secs(plugin.PluginAbstract):
     ######################################################
     # Define the details for the plugin
     ######################################################
 
-    # [MANDATORY]: Version of the secs4m plugin (major, minor, patch) * Mandatory
+    # [MANDATORY]: Version of the secs plugin (major, minor, patch) * Mandatory
     __version__ = (2603, 1, 1)
-    # [MANDATORY]: Short Description of the secs4m plugin * Mandatory
+    # [MANDATORY]: Short Description of the secs plugin * Mandatory
     __short_description__: str = (
-        "Run SECS4M surrogate model on ERA5/E-OBS inputs."
+        "Run SECS surrogate model on ERA5/E-OBS inputs."
     )
     # [OPTIONAL]: category this plugin belongs to
     __category__: Optional[str] = "extremes"
     # [OPTIONAL]: tags, that are the plugin can be described with and found by
     __tags__: Optional[list[str]] = [
         "crops",
-        "secs4m",
+        "secs",
         "precipitation",
         "temperature",
     ]
@@ -66,8 +66,8 @@ class Secs4M(plugin.PluginAbstract):
     }
     # [OPTIONAL]: long description of the author of the plugin
     __long_description__: Optional[str] = (
-        "Freva plugin wrapper for the SECS4M crop model surrogate. "
-        "It writes a JSON config and executes the SECS4M core "
+        "Freva plugin wrapper for the SECS crop model surrogate. "
+        "It writes a JSON config and executes the SECS core "
         "inside a local conda environment (plugin_env)."
     )
 
@@ -118,6 +118,14 @@ class Secs4M(plugin.PluginAbstract):
                 "project": ["reanalysis", "user-b381971"],
             },
         ),
+        SelectField(
+            name="crop_type",
+            default="Maize",
+            options={
+                "Maize": "Maize",
+            },
+            help=("Select crop type specific SECS surrogate model."),
+        ),
         CacheDirectory(
             name="cachedir",
             default="$USER_CACHE_DIR",
@@ -126,7 +134,7 @@ class Secs4M(plugin.PluginAbstract):
         Directory(
             name="outputdir",
             default="$USER_OUTPUT_DIR/$SYSTEM_DATETIME",
-            help="Output directory for the SECS4M result NetCDF.",
+            help="Output directory for the SECS result NetCDF.",
         ),
         Bool(
             name="cacheclear",
@@ -348,7 +356,7 @@ class Secs4M(plugin.PluginAbstract):
         self, config_dict: Optional[dict[str, Any]] = None
     ) -> Iterable[str] | str:
         """
-        Run the SECS4M plugin workflow for the provided configuration.
+        Run the SECS4 plugin workflow for the provided configuration.
 
         Parameters:
             config_dict: Optional[dict[str, Any]]
@@ -397,6 +405,7 @@ class Secs4M(plugin.PluginAbstract):
         payload = {
             "year": year,
             "experiment_name": experiment_name,
+            "crop_type": str(config_dict["crop_type"]),
             "filepaths": [str(path) for path in filepaths],
             "predictions_dir": str(outputdir),
             "preprocessed_dir": str(preprocessed_dir),
@@ -425,11 +434,11 @@ class Secs4M(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        script_path = this_dir / "src" / "secs4m" / "compute_secs4m.py"
+        script_path = this_dir / "src" / "secs" / "compute_secs.py"
         compute_script = str(f"python {script_path}")
 
         print(
-            f"[Secs4MPlugin V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
+            f"[Secs V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
@@ -444,6 +453,7 @@ class Secs4M(plugin.PluginAbstract):
         if result_file is None or not result_file.exists():
             raise RuntimeError(f"Result file missing: {result_file}")
 
+        model_type = {"maize": "secs4m"}
         # index into databrowser (Solr), keep in mind:
         # - real_project_name (in Solr): user-$USER # hardcoded
         # - real_product_name: "{project}.{product}"
@@ -452,8 +462,8 @@ class Secs4M(plugin.PluginAbstract):
         self.add_output_to_databrowser(
             plugin_output=result_file,
             project=config_dict["project"],
-            product=f"secs4m_{experiment_name}",
-            model="secs4m",
+            product=f"secs_{experiment_name}",
+            model=model_type[config_dict["crop_type"].lower()],
             ensemble=f"y{year}",
             time_frequency="1day",
             variable="TWSO",
@@ -479,5 +489,5 @@ if __name__ == "__main__":
         raise ValueError(
             "Usage: {} path_to_json_file.json".format(sys.argv[0])
         )
-    secs4m = Secs4M()
-    secs4m.run_tool(config_dict)
+    secs = Secs()
+    secs.run_tool(config_dict)

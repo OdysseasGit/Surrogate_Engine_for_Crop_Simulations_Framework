@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-
 from collections.abc import Iterator
 
 

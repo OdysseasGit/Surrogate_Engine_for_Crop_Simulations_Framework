@@ -8,5 +8,5 @@ SPDX-License-Identifier: CC-BY-4.0
 # API Reference
 
 ```{toctree}
-api/secs4m
+api/secs
 ```

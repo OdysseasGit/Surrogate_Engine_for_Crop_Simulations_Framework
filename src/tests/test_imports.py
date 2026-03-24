@@ -17,4 +17,4 @@ def test_package_import() -> None:
         None
     """
     print("Testing import of the main package.")
-    # import secs4m  # noqa: F401
+    # import secs  # noqa: F401

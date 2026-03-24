@@ -24,7 +24,7 @@ lay of the land before going deeper into setup details or the API reference.
    preprocessing folder in the FREVA cache. This gives the model a predictable,
    consistent set of files to work with for each run.
 3. **Model inference + postprocessing**
-   The prepared weather data are then passed through the SECS4M TensorFlow
+   The prepared weather data are then passed through the SECS TensorFlow
    model. The resulting prediction is written to NetCDF and enriched with
    CF-friendly metadata so the output is easier to inspect and reuse.
 4. **Index results back into the Databrowser**
@@ -34,22 +34,22 @@ lay of the land before going deeper into setup details or the API reference.
 
 ## Repository layout
 
-- `secs4m_wrapper.py`
+- `secs_wrapper.py`
   The FREVA-facing wrapper. It defines the plugin parameters, resolves inputs
   through the Databrowser, prepares the runtime environment, and handles result
   indexing.
-- `src/secs4m/compute_secs4m.py`
+- `src/secs/compute_secs.py`
   A lightweight runner script that reads `out.json`, calls
-  `pipeline.feed_secs4m(...)`, and writes the resulting output path back for
+  `pipeline.feed_secs(...)`, and writes the resulting output path back for
   the wrapper.
-- `src/secs4m/pipeline.py`
-  The core SECS4M workflow. This is where preprocessing, feature preparation,
+- `src/secs/pipeline.py`
+  The core SECS workflow. This is where preprocessing, feature preparation,
   TensorFlow inference, masking, and NetCDF writing are coordinated.
-- `src/secs4m/module_guardrail_preprocess_era5_plugin.py`
+- `src/secs/module_guardrail_preprocess_era5_plugin.py`
   Helper routines dedicated to ERA5 preprocessing.
-- `src/secs4m/module_guardrail_preprocess_eobs_plugin.py`
+- `src/secs/module_guardrail_preprocess_eobs_plugin.py`
   Helper routines dedicated to E-OBS preprocessing.
-- `src/secs4m/module_add_metadata_plugin.py`
+- `src/secs/module_add_metadata_plugin.py`
   Metadata utilities used to enrich the final NetCDF output.
 - `plugin-env.yml` + `Makefile`
   The environment specification and convenience commands for building the local
@@ -94,9 +94,9 @@ locate a few fixed resources used during the workflow:
 ## Output products and Databrowser indexing
 
 The pipeline produces one NetCDF per run, typically:
-`<outputdir>/<year>_TWSO_SECS4M_<experiment>.nc`
+`<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
 
-The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`)
+The wrapper reads the produced path from `result_path.txt` (written by `compute_secs.py`)
 and calls `add_output_to_databrowser(...)` to index the result in Solr.
 
 ### How outputs appear in Solr
@@ -106,8 +106,8 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
 
-In the current wrapper, `product_arg` is set to `secs4m_<experiment>`, so the indexed
+In the current wrapper, `product_arg` is set to `secs_<experiment>`, so the indexed
 products appear with names such as:
 
-- `reanalysis.secs4m_era5`
-- `user-b381971.secs4m_eobs`
+- `reanalysis.secs_era5`
+- `user-b381971.secs_eobs`

@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-4.0
 # Contribution and development hints
 
 
-The _secs4m_ plugin is developed by the
+The _secs_ plugin is developed by the
 [Justus-Liebig-Universitaet Giessen - JLU](https://www.uni-giessen.de/de). It is open-source
 as we believe that this analysis can be helpful for reproducibility and
 collaboration, and we are looking forward for your feedback,
@@ -22,7 +22,7 @@ questions and especially for your contributions.
   {ref}`development`.
 
 [institution-url]: https://www.uni-giessen.de/de
-[issues]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m
+[issues]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs
 
 (development)=
 ## Contributing in the development
@@ -30,7 +30,7 @@ questions and especially for your contributions.
 ### Installation
 
 Thanks for your wish to contribute to this plugin!! The source code of
-the _secs4m_ package is hosted [here](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m).
+the _secs_ package is hosted [here](https://gitlab.dkrz.de/bm1159/plugins4freva/secs).
 
 Once you created an account in this gitlab, you can [fork][fork] this
 repository to your own user account and implement the changes.
@@ -42,19 +42,19 @@ and contact the maintainers of this package.
 Once you created you fork, you can clone it via
 
 ```bash
-git clone https://gitlab.dkrz.de/<your-user>/secs4m.git
+git clone https://gitlab.dkrz.de/<your-user>/secs.git
 ```
 
 we recommend that you change into the directory and create a virtual
 environment for development, for that simply:
 
 ```bash
-cd secs4m
+cd secs
 make venv-install
 source venv/bin/activate # (or venv/Scripts/Activate.bat on windows)
 ```
 
-[fork]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/forks/new
+[fork]: https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/forks/new
 
 ## Development Helpers
 
@@ -139,14 +139,14 @@ If the project license changes later, update the `license` field in
 and `.reuse/shortcuts.yaml`, and run `make reuse-annotate` again.
 
 If you have any questions on how licenses are handled, please do not hesitate
-to contact the maintainers of _secs4m_.
+to contact the maintainers of _secs_.
 
 
 ## Fixing the docs
 
 The documentation for this package is written in restructured Text and
 built with [sphinx](https://www.sphinx-doc.org) and deployed on
-[GitLab Pages](https://secs4m-585452.gitlab-pages.dkrz.de).
+[GitLab Pages](https://secs-585452.gitlab-pages.dkrz.de).
 
 If you found something in the docs that you want to fix, head over to
 the `docs` folder, install the necessary requirements via

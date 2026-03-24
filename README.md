@@ -4,13 +4,13 @@ SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# SECS4M
+# SECS
 
-[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
-[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/graphs/main/charts)
-[![Docs](https://readthedocs.org/projects/secs4m/badge/?version=latest)](https://secs4m.readthedocs.io/en/latest/)
+[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/pipelines?page=1&scope=all&ref=main)
+[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/graphs/main/charts)
+[![Docs](https://readthedocs.org/projects/secs/badge/?version=latest)](https://secs.readthedocs.io/en/latest/)
 
-This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
+This repository contains a **FREVA plugin** that runs the **SECS** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
 
 ## What this plugin does
 
@@ -19,18 +19,18 @@ This repository contains a **FREVA plugin** that runs the **SECS4M** surrogate c
 2. **Preprocessing into run cache**
    The plugin creates a preprocessing folder inside the FREVA cache and writes preprocessed forcing files there.
 3. **Model inference + postprocessing**
-   Runs the SECS4M TensorFlow model, creates a NetCDF output, and adds CF-friendly metadata.
+   Runs the SECS TensorFlow model, creates a NetCDF output, and adds CF-friendly metadata.
 4. **Index results back into the Databrowser**
    The plugin can ingest the produced NetCDF into Solr so results are searchable in the Databrowser.
 
 ## Repository layout
 
-- `secs4m_wrapper.py`
+- `secs_wrapper.py`
   FREVA plugin wrapper (Solr facet parameters, databrowser file resolution, environment wiring, and output indexing).
-- `src/compute_secs4m.py`
-  Runner script: reads `out.json`, calls `pipeline.feed_secs4m(...)`, and writes back the produced output path.
+- `src/compute_secs.py`
+  Runner script: reads `out.json`, calls `pipeline.feed_secs(...)`, and writes back the produced output path.
 - `src/pipeline.py`
-  The SECS4M pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
+  The SECS pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
 - `src/module_guardrail_preprocess_era5_plugin.py`
   ERA5 preprocessing.
 - `src/module_guardrail_preprocess_eobs_plugin.py`
@@ -76,9 +76,9 @@ The wrapper resolves different variable names depending on experiment:
 ## Output products and Databrowser indexing
 
 The pipeline produces one NetCDF per run, typically:
-`<outputdir>/<year>_TWSO_SECS4M_<experiment>.nc`
+`<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
 
-The wrapper reads the produced path from `result_path.txt` (written by `compute_secs4m.py`)
+The wrapper reads the produced path from `result_path.txt` (written by `compute_secs.py`)
 and calls `add_output_to_databrowser(...)` to index the result in Solr.
 
 ### How outputs appear in Solr
@@ -88,9 +88,9 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
 
-In the current wrapper, `product_arg` is set to `secs4m_<experiment>` so you will see products like:
-- `reanalysis.secs4m_era5`
-- `user-b381971.secs4m_eobs`
+In the current wrapper, `product_arg` is set to `secs_<experiment>` so you will see products like:
+- `reanalysis.secs_era5`
+- `user-b381971.secs_eobs`
 
 
 ## Connection and Module Loading
@@ -108,9 +108,9 @@ module load clint <project-module>
 > avaiable modules via `module avail`.
 
 
-## Integrating SECS4M as a Plugin
+## Integrating SECS as a Plugin
 
-To integrate SECS4M into your Freva instance, follow these steps:
+To integrate SECS into your Freva instance, follow these steps:
 
 1. **Clone the Plugin Repository:**
 
@@ -118,7 +118,7 @@ To integrate SECS4M into your Freva instance, follow these steps:
 
     ```bash
     cd <project-dir>/plugins
-    git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git
+    git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git
     ```
 
     > **Note**
@@ -143,7 +143,7 @@ To integrate SECS4M into your Freva instance, follow these steps:
     After cloning the repository, install the required packages:
 
     ```bash
-    cd secs4m
+    cd secs
     make env
     ```
 
@@ -162,7 +162,7 @@ To integrate SECS4M into your Freva instance, follow these steps:
 
     ```bash
     module load clint <freva_instance e.g. xces>
-    export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secs4m,secs4m_wrapper
+    export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secs,secs_wrapper
     freva plugin -l
     ```
 
@@ -174,30 +174,30 @@ The plugin parameters are `key=value`:
 
 - ERA5 example:
     ```bash
-    freva plugin Secs4M year=2001 project=reanalysis product=reanalysis experiment=era5
+    freva plugin secs year=2001 project=reanalysis product=reanalysis experiment=era5
     ```
 
 - E-OBS example:
     ```bash
-    freva plugin Secs4M year=2001 project=user-b381971 product=grid experiment=eobs
+    freva plugin secs year=2001 project=user-b381971 product=grid experiment=eobs
     ```
 
 
 ## Development and contribution
 
-To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git) from
+To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git) from
 gitlab, install the tool and make your changes:
 
 ```bash
-git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m.git
-cd secs4m
+git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git
+cd secs
 make env
 ```
 
-More detailed installation instructions my be found in the [docs](https://secs4m-585452.gitlab-pages.dkrz.de/docs/setup.html).
+More detailed installation instructions my be found in the [docs](https://secs-585452.gitlab-pages.dkrz.de/docs/setup.html).
 
 For more information on how to contribute to the plugin as well as important details
-regarding standards and license management check the [contributing guide](https://secs4m-585452.gitlab-pages.dkrz.de/docs/contributing.html).
+regarding standards and license management check the [contributing guide](https://secs-585452.gitlab-pages.dkrz.de/docs/contributing.html).
 
 
 ## Technical note
@@ -216,7 +216,7 @@ The plugin code and configuration are currently managed as proprietary via
 `CC-BY-4.0`.
 
 The NetCDF metadata written by the plugin currently contains
-`GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secs4m/module_add_metadata_plugin.py)
+`GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secs/module_add_metadata_plugin.py)
 for the exact metadata template.
 
 ## Contact

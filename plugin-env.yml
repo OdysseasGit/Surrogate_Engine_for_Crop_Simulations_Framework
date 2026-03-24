@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-name: secs4m_plugin
+name: secs
 channels:
   - conda-forge
 dependencies:

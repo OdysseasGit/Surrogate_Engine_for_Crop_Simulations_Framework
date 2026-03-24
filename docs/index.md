@@ -4,16 +4,15 @@ SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
+# Welcome to secs's documentation!
 
-# Welcome to secs4m's documentation!
-
-[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/pipelines?page=1&scope=all&ref=main)
-[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs4m/-/graphs/main/charts)
+[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/pipelines?page=1&scope=all&ref=main)
+[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/graphs/main/charts)
 [![prod-test](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://gitlab.dkrz.de)
 [![func-test](https://img.shields.io/badge/Functional-Test-brown.svg)](https://gitlab.dkrz.de)
 [![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://gitlab.dkrz.de)
 
-This repository contains a **FREVA plugin** that runs the **SECS4M**
+This repository contains a **FREVA plugin** that runs the **SECS**
 surrogate crop model for maize using **daily ERA5** or **daily E-OBS**
 forcing data selected from the **FREVA Databrowser (Solr)**. The workflow
 covers input selection, preprocessing into the FREVA cache, model inference,
@@ -70,7 +69,7 @@ license
 
 <!-- # License information
 
-The source code of secs4m is licensed under proprietary.
+The source code of secs is licensed under proprietary.
 
 If not stated otherwise, the contents of this documentation is licensed
 under CC-BY-4.0.
