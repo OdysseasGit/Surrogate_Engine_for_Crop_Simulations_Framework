@@ -1,18 +1,39 @@
-"""
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
-# Title: Compute SECS4M predictions from a JSON configuration file
-# Author: Odysseas Vlachopoulos
-# Project: SECS4M FREVA PLUGIN
+"""Compute SECS4M predictions from a JSON configuration file.
 
+This module reads the Freva wrapper-generated JSON payload, runs the SECS4M
+prediction pipeline, and writes the resulting output filepath back for the
+wrapper to consume.
 """
 import json
 import sys
-from pipeline import feed_secs4m
+from pathlib import Path
+from typing import Any
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from secs4m.pipeline import feed_secs4m
+else:
+    from .pipeline import feed_secs4m
 
 
 def main(config_path: str) -> None:
+    """
+    Run the SECS4M compute pipeline from a JSON configuration file.
+
+    Parameters:
+        config_path: str
+            Path to the JSON configuration file consumed by the
+            compute script.
+
+    Returns:
+        None
+    """
     with open(config_path) as f:
-        cfg = json.load(f)
+        cfg: dict[str, Any] = json.load(f)
 
     year = int(cfg["year"])
     experiment_name = cfg["experiment_name"]
@@ -29,11 +50,11 @@ def main(config_path: str) -> None:
     )
     print(f"[compute_secs4m] result: {result_file}")
 
-
     result_filepath = cfg.get("result_filepath")
     if result_filepath:
         with open(result_filepath, "w") as f:
             f.write(result_file.strip() + "\n")
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+version: 2
+
+formats:
+  - pdf
+  - epub
+  - htmlzip
+
+build:
+  os: ubuntu-22.04
+  tools:
+    python: "3.10"
+
+sphinx:
+  configuration: docs/conf.py
+
+python:
+  install:
+    - requirements: docs/requirements.txt
+    - method: pip
+      path: .
+      extra_requirements:
+        - docs

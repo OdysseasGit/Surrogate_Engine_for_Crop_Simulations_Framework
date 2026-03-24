@@ -1,0 +1,95 @@
+<!--
+SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## v2603.1.1 - 2026-03-23
+
+Summary of changes from `f2dc6ed` through `cc82eee`.
+
+### Added
+
+- Additional license files under `LICENSES/` to support the REUSE workflow.
+- A production test job in CI/CD for validating the plugin pipeline.
+
+### Changed
+
+- Extended the Sphinx documentation with additional sections and updated project
+  information.
+
+### Fixed
+
+- Made required wrapper Solr fields stricter for supported projects and experiments.
+
+## v2603.1.0 - 2026-03-20
+
+Summary of changes from `28af78a` through `f2dc6ed`.
+
+### Added
+
+- REUSE license automation and accompanying licensing documentation.
+- Broader type annotations and docstring coverage across the codebase.
+
+### Changed
+
+- Refactored `pipeline.py` into a modular implementation.
+- Updated README content and CI/CD pages integration.
+
+### Fixed
+
+- Fixed typos in documentation.
+- Fixed wrapper and pipeline bugs around databrowser calls, process execution,
+  JSON path serialization, and path resolution.
+
+## v2603.0.0 - 2026-03-18
+
+Summary of changes introduced by commit `28af78a`.
+
+### Added
+
+- Apply Freva plugin template structure to the repository.
+- CI/CD pipeline configuration.
+- Initial documentation pages and project metadata.
+- Declared project versioning information in the repository setup.
+
+### Changed
+
+- Reformatted project files to align with the plugin template.
+- Updated the README with plugin and developer information.
+
+## v1.0.0 - 2026-03-16
+
+Summary of changes from project start through commit `cb86885`.
+
+### Added
+
+- Initial SECS4M FREVA plugin codebase, including the wrapper, pipeline,
+  preprocessing modules, metadata module, packaged model assets, and plugin
+  path configuration.
+- Solr-based data selection for ERA5 and E-OBS inputs.
+- Cache directory support and debugging-oriented cache retention.
+- `plugin-env.yml`, Makefile-based environment setup, and the switch to `mamba`
+  for faster environment creation.
+
+### Changed
+
+- Renamed and adjusted wrapper class and import naming to match plugin
+  integration needs.
+- Updated preprocessing modules and pipeline implementation in early development.
+- Refreshed README content as the project structure matured.
+
+### Fixed
+
+- Moved cache directory handling outside the config dictionary where required.
+- Improved databrowser-based file search and input discovery.
+
+### Removed
+
+- Deleted obsolete `README_original.md`.
+- Removed tracked cache and land-sea-mask related data artifacts from the repository.
+- Removed `.gitkeep` and ignored local `plugin_env` and Python cache files.

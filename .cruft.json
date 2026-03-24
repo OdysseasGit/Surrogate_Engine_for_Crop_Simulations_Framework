@@ -1,0 +1,45 @@
+{
+  "template": "https://gitlab.dkrz.de/freva/plugins4freva/freva-plugin-template.git",
+  "commit": "b733dde352d2c5cdf2af65a75b5e073ccae14428",
+  "checkout": null,
+  "context": {
+    "cookiecutter": {
+      "plugin_authors": "Odysseas Vlachopoulos",
+      "plugin_author_emails": "odysseas.vlachopoulos@zeu.uni-giessen.de",
+      "plugin_maintainers": "Odysseas Vlachopoulos",
+      "plugin_maintainer_emails": "odysseas.vlachopoulos@zeu.uni-giessen.de",
+      "project_id": "bm1159",
+      "gitlab_host": "gitlab.dkrz.de",
+      "gitlab_username": "freva/plugins4freva",
+      "git_remote_protocoll": "ssh",
+      "institution": "Justus-Liebig-Universitaet Giessen - JLU",
+      "institution_url": "ttps://www.uni-giessen.de/de",
+      "conda_channels": "conda-forge",
+      "conda_dependencies": "r-base, pip",
+      "add_assets": "yes",
+      "pip_dependencies": "numpy",
+      "plugin_title": "secs4m",
+      "plugin_slug": "secs4m",
+      "plugin_folder": "secs4m",
+      "plugin_short_description": "secs4m",
+      "keywords": "",
+      "_extensions": [
+        "local_extensions.UnderlinedExtension"
+      ],
+      "code_license": "proprietary",
+      "documentation_license": "CC-BY-4.0",
+      "documentation_url": "https://secs4m.readthedocs.io/en/latest/",
+      "use_markdown_for_documentation": "yes",
+      "supplementary_files_license": "CC0-1.0",
+      "use_dkrz_runner": "yes",
+      "use_submodules": "no",
+      "_template": "https://gitlab.dkrz.de/freva/plugins4freva/freva-plugin-template.git",
+      "_commit": "b733dde352d2c5cdf2af65a75b5e073ccae14428"
+    }
+  },
+  "directory": "/tmp/tmp8biy181p/template",
+  "skip": [
+    ".git",
+    ".mypy_cache"
+  ]
+}

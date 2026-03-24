@@ -1,0 +1,16 @@
+exclude:
+  - .gitignore
+  - .reuse
+  - LICENSES
+
+docs:
+  - docs
+  - .gitlab/issue_templates
+  - README.md
+  - CHANGELOG.md
+  - CITATION.cff
+
+supp:
+  - examples
+  - tests/data
+  - data

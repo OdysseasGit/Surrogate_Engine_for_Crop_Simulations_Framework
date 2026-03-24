@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+[build-system]
+build-backend = 'setuptools.build_meta'
+requires = ['setuptools >= 61.0']
+
+[project]
+name = "secs4m"
+dynamic = ["version"]
+description = "secs4m"
+
+readme = "README.md"
+authors = [
+    { name = 'Odysseas Vlachopoulos', email = 'odysseas.vlachopoulos@zeu.uni-giessen.de' },
+]
+maintainers = [
+    { name = 'Odysseas Vlachopoulos', email = 'odysseas.vlachopoulos@zeu.uni-giessen.de' },
+]
+license = { text = 'proprietary' }
+
+classifiers = [
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: proprietary",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Typing :: Typed",
+]
+
+requires-python = '>= 3.9'
+dependencies = [
+    # add your dependencies here
+    "toml",
+
+    "numpy",
+
+]
+
+[project.urls]
+Homepage = 'https://gitlab.dkrz.de/freva/plugins4freva/secs4m'
+
+Documentation = "https://secs4m.readthedocs.io/en/latest/"
+
+Source = "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
+Tracker = "https://gitlab.dkrz.de/freva/plugins4freva/secs4m/issues/"
+
+
+[project.optional-dependencies]
+testsite = [
+    "tox==4.17.1",
+    "isort==5.12.0",
+    "black==23.1.0",
+    "blackdoc==0.3.8",
+    "flake8==6.0.0",
+    "pre-commit",
+    "mypy",
+    "pytest-cov",
+    "reuse",
+    "cffconvert",
+
+
+]
+docs = [
+    "autodocsumm",
+    "sphinx-rtd-theme",
+    "sphinx-book-theme",
+    "hereon-netcdf-sphinxext",
+    "sphinx-design",
+
+    "myst_parser",
+]
+dev = [
+    "secs4m[testsite]",
+    "secs4m[docs]",
+    "PyYAML",
+    "toml",
+]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.setuptools]
+zip-safe = false
+license-files = ["LICENSES/*"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+secs4m = ["py.typed"]
+
+[tool.setuptools.packages.find]
+namespaces = false
+exclude = [
+    'docs',
+    'tests*',
+    'examples'
+]
+
+[tool.pytest.ini_options]
+addopts = '-v'
+
+[tool.isort]
+profile = "black"
+line_length = 79
+src_paths = ["secs4m"]
+float_to_top = true
+known_first_party = "secs4m"
+
+[tool.black]
+line-length = 79
+target-version = ['py39']
