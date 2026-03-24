@@ -131,6 +131,24 @@ def parse_autofill_check(rest: list[str]) -> bool:
     raise SystemExit("autofill only accepts the '--check' option")
 
 
+def split_explicit_args(rest: list[str]) -> tuple[list[Path], list[str]]:
+    """Split explicit-mode arguments into file paths and annotate options.
+
+    Explicit mode expects file paths first, followed by optional
+    ``reuse annotate`` flags that should be forwarded unchanged.
+    """
+    files: list[Path] = []
+    option_start = len(rest)
+
+    for idx, arg in enumerate(rest):
+        if arg.startswith("-"):
+            option_start = idx
+            break
+        files.append(Path(arg))
+
+    return files, rest[option_start:]
+
+
 def iter_tracked_files() -> list[Path]:
     """Return tracked repository files.
 
@@ -375,6 +393,7 @@ def run_reuse(
 
 def apply_explicit(
     mode: str,
+    files: list[Path],
     annotate_args: list[str],
     shortcuts: dict,
     check: bool,
@@ -384,8 +403,10 @@ def apply_explicit(
     Parameters:
         mode: str
             Shortcut name selected on the command line.
-        files: list[str]
+        files: list[Path]
             Files to annotate.
+        annotate_args: list[str]
+            Additional ``reuse annotate`` arguments to forward.
         shortcuts: dict
             Shortcut definitions loaded from ``.reuse/shortcuts.yaml``.
         check: bool
@@ -397,7 +418,11 @@ def apply_explicit(
     if mode not in shortcuts:
         raise SystemExit(f"Unknown mode: {mode}")
 
-    run_reuse(shortcuts[mode], [], check, extra_args=annotate_args)
+    if not check:
+        for path in files:
+            strip_license_identifiers(path)
+
+    run_reuse(shortcuts[mode], files, check, extra_args=annotate_args)
 
 
 def apply_autofill(shortcuts: dict, config: dict, check: bool) -> None:
@@ -456,10 +481,10 @@ def main(argv: list[str] | None = None) -> int:
         apply_autofill(shortcuts, config, check)
         return 0
 
-    annotate_args = args.rest
+    files, annotate_args = split_explicit_args(args.rest)
     check = has_option(annotate_args, "--check")
     ensure_license_texts(shortcuts, check)
-    apply_explicit(args.mode, annotate_args, shortcuts, check)
+    apply_explicit(args.mode, files, annotate_args, shortcuts, check)
     return 0
 
 
