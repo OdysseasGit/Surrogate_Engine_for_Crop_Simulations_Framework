@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""pytest configuration script for secs4m."""
+"""pytest configuration script for secs."""
 
 
 from collections.abc import Iterator
