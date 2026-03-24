@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 MINIFORGE := $(PWD)/miniforge
 ENV_PREFIX := $(PWD)/plugin_env

@@ -1,7 +1,7 @@
 code:
   year: "2026"
   copyright: "Odysseas Vlachopoulos"
-  license: "LicenseRef-Proprietary"
+  license: "GPL-3.0-or-later"
 
 docs:
   year: "2026"

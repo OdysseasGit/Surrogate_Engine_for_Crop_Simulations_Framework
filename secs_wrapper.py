@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 """
 
@@ -45,7 +45,7 @@ class Secs(plugin.PluginAbstract):
     ######################################################
 
     # [MANDATORY]: Version of the secs plugin (major, minor, patch) * Mandatory
-    __version__ = (2603, 1, 1)
+    __version__ = (2603, 2, 1)
     # [MANDATORY]: Short Description of the secs plugin * Mandatory
     __short_description__: str = (
         "Run SECS surrogate model on ERA5/E-OBS inputs."

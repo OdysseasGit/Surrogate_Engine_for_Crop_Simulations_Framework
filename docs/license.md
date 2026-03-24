@@ -6,19 +6,40 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # License
 
-This repository uses a split licensing model.
+This repository uses different licenses for different categories of content.
 
-## Code and configuration
+## 1. Software and NetCDF files
 
-- Unless stated otherwise, source code, model assets, and project configuration
-  files are licensed under `LicenseRef-Proprietary`.
-- The full license text is available in
-  `LICENSES/LicenseRef-Proprietary.txt`.
+Unless stated otherwise, all software source code and all NetCDF files
+(`*.nc`) in this repository are licensed under the:
 
-## Documentation
+**GNU General Public License v3.0 or later**
 
-- Unless stated otherwise, documentation files are licensed under `CC-BY-4.0`.
-- The full license text is available in `LICENSES/CC-BY-4.0.txt`.
+SPDX identifier: `GPL-3.0-or-later`
+
+A copy of the license text is available at:
+
+- `LICENSES/GPL-3.0-or-later.txt`
+
+## 2. Documentation
+
+Unless stated otherwise, all documentation in this repository is licensed under
+the:
+
+**Creative Commons Attribution-ShareAlike 4.0 International**
+
+SPDX identifier: `CC-BY-SA-4.0`
+
+A copy of the license text is available at:
+
+- `LICENSES/CC-BY-SA-4.0.txt`
+
+## 3. Exceptions
+
+Any file or directory that contains an explicit SPDX license identifier,
+separate copyright notice, or third-party license notice takes precedence over
+this general licensing map.
+
 
 ## REUSE metadata
 

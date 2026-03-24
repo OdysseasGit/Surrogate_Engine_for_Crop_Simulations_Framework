@@ -10,7 +10,7 @@ authors:
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
 title: "secs"
-license: 'proprietary'
+license: 'GPL-3.0-or-later'
 repository-code: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
 url: "https://gitlab.dkrz.de/freva/plugins4freva/secs"
 contact:
