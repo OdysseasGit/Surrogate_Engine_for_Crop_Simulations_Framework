@@ -128,12 +128,6 @@ This command will
 - ensure the required license texts exist in `LICENSES/`
 - run `reuse lint`
 
-If you want to remove generated `.license` sidecars again, run
-
-```bash
-make clean-license
-```
-
 If the project license changes later, update the `license` field in
 `CITATION.cff`, adjust the corresponding text in `LICENSES/`
 and `.reuse/shortcuts.yaml`, and run `make reuse-annotate` again.

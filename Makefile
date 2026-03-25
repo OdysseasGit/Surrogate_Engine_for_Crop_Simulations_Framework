@@ -103,9 +103,6 @@ reuse-annotate: ## generate REUSE .license sidecars and required license texts
 	$(PYTHON) .reuse/add_license.py autofill
 	$(PYTHON) -m reuse lint
 
-clean-license: ## remove generated REUSE .license sidecar files
-	find . -name '*.license' -not -path './venv/*' -delete
-
 servedocs: docs ## compile the docs watching for changes
 	watchmedo shell-command -p '*.rst' -c '$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)' -R -D .
 

@@ -8,9 +8,14 @@ SPDX-License-Identifier: CC-BY-4.0
 
 [![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/pipelines?page=1&scope=all&ref=main)
 [![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/graphs/main/charts)
-[![prod-test](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://gitlab.dkrz.de)
-[![func-test](https://img.shields.io/badge/Functional-Test-brown.svg)](https://gitlab.dkrz.de)
-[![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://gitlab.dkrz.de)
+[![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://secs4m-585452.gitlab-pages.dkrz.de/docs/)
+<!-- [![Functional](https://img.shields.io/badge/Functional-Test-brown.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secs/func_test/) -->
+[![Production](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secs/prod_test/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat&labelColor=ef8336)](https://pycqa.github.io/isort/)
+[![PEP8](https://img.shields.io/badge/code%20style-pep8-orange.svg)](https://www.python.org/dev/peps/pep-0008/)
+<!-- [![Checked with mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/) -->
+[![REUSE status](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secs)](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secs)
 
 This repository contains a **FREVA plugin** that runs the **SECS**
 surrogate crop model for maize using **daily ERA5** or **daily E-OBS**

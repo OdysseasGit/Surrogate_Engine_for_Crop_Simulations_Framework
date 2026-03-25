@@ -42,12 +42,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = 'https://gitlab.dkrz.de/freva/plugins4freva/secs'
+Homepage = 'https://gitlab.dkrz.de/bm1159/plugins4freva/secs'
 
-Documentation = "https://secs.readthedocs.io/en/latest/"
+Documentation = "https://secs4m-585452.gitlab-pages.dkrz.de/docs/"
 
-Source = "https://gitlab.dkrz.de/freva/plugins4freva/secs"
-Tracker = "https://gitlab.dkrz.de/freva/plugins4freva/secs/issues/"
+Source = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs"
+Tracker = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs/issues/"
 
 
 [project.optional-dependencies]
