@@ -120,9 +120,9 @@ class Secs(plugin.PluginAbstract):
         ),
         SelectField(
             name="crop_type",
-            default="Maize",
+            default="maize",
             options={
-                "Maize": "Maize",
+                "maize": "maize",
             },
             help=("Select crop type specific SECS surrogate model."),
         ),
