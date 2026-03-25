@@ -15,6 +15,10 @@ All notable changes to this project are documented in this file.
 - Option to select crop type specific SECS surrogate model (e.g. SECS4M for maize) via
   `crop_type` facet.
 
+> ⚠️ **Note:** ⚠️
+>
+> #### currently the plugin only supports _maize_ as `crop_type`
+
 ### Changed
 
 - Plugin name to SECS, all code base from SECS4M to SECS, also in documentation.

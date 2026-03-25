@@ -51,9 +51,7 @@ class Secs(plugin.PluginAbstract):
     # [MANDATORY]: Version of the secs plugin (major, minor, patch) * Mandatory
     __version__ = (2603, 2, 1)
     # [MANDATORY]: Short Description of the secs plugin * Mandatory
-    __short_description__: str = (
-        "Run SECS surrogate model on ERA5/E-OBS inputs."
-    )
+    __short_description__: str = "Crop-yield emulation from daily weather data with SECS surrogate model."
     # [OPTIONAL]: category this plugin belongs to
     __category__: Optional[str] = "extremes"
     # [OPTIONAL]: tags, that are the plugin can be described with and found by
@@ -70,9 +68,10 @@ class Secs(plugin.PluginAbstract):
     }
     # [OPTIONAL]: long description of the author of the plugin
     __long_description__: Optional[str] = (
-        "Freva plugin wrapper for the SECS crop model surrogate. "
-        "It writes a JSON config and executes the SECS core "
-        "inside a local conda environment (plugin_env)."
+        "FREVA plugin for running the SECS surrogate crop model on daily "
+        "ERA5 or E-OBS forcing data for specific crop types. "
+        "The surrogate model calculates TWSO (Total Weight of Storage Organs) and "
+        "indexes the result back into the Databrowser."
     )
 
     ######################################################

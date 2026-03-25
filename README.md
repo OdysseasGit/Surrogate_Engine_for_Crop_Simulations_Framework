@@ -62,7 +62,8 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 
 > ⚠️ **Note:** ⚠️
 >
-> currently the plugin only works with these 2 datasets:
+> #### 1. currently the plugin only supports _maize_ as `crop_type`
+> #### 2. currently the plugin only works with these 2 datasets:
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
 >
@@ -89,7 +90,7 @@ The wrapper resolves different variable names depending on experiment:
 
 ## Output products and Databrowser indexing
 
-The pipeline produces one NetCDF per run, typically:
+The pipeline produces one NetCDF for TWSO (Total Weight of Storage Organs), typically:
 `<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
 
 > ⚠️ **Note:** ⚠️
