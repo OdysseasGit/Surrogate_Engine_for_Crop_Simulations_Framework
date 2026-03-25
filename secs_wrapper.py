@@ -36,7 +36,11 @@ from evaluation_system.api.parameters import ParameterDictionary as ParamDict
 from evaluation_system.api.parameters import SelectField, SolrField
 from evaluation_system.misc import logger
 from evaluation_system.model.user import User
-from freva_client import databrowser
+
+try:  # to avoid the error in the webserver
+    from freva_client import databrowser
+except ModuleNotFoundError:
+    pass
 
 
 class Secs(plugin.PluginAbstract):
