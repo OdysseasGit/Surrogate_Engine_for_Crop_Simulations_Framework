@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 stages:
   - lint
@@ -91,30 +91,30 @@ lint:
 #     # Where you plug your plugin into the Freva evaluation
 #     # system
 #     #####################################################
-#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
+#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs_wrapper
 #     # to ensure that the plugin is correctly configured
 #     - freva-plugin --list
 #     # main command to run the plugin as you would do in the Freva evaluation system
-#     - freva-plugin secs4m -vvv
+#     - freva-plugin secs -vvv
 
 
 #     - mkdir -p build/func_test # DON'T CHANGE THIS LINE
-#     - FREVA_JOB_ID=$(ls plugin_env/freva_output/freva/freva/output/secs4m/ | head -n 1) # DON'T CHANGE THIS LINE
-#     - cd plugin_env/freva_output/freva/freva/output/secs4m/$FREVA_JOB_ID # DON'T CHANGE THIS LINE
+#     - FREVA_JOB_ID=$(ls plugin_env/freva_output/freva/freva/output/secs/ | head -n 1) # DON'T CHANGE THIS LINE
+#     - cd plugin_env/freva_output/freva/freva/output/secs/$FREVA_JOB_ID # DON'T CHANGE THIS LINE
 
 #     #####################################################
 #     # Here is the place where you can add your functional
 #     # testing output-page
 #     #####################################################
 #     - |
-#       echo "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>secs4m</title><style>body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;line-height:1.6;max-width:800px;margin:2rem auto;padding:0 1rem;color:#333;background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);min-height:100vh}.content{background:white;padding:2rem;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);margin:2rem 0}.warning{background-color:#fff3cd;border-left:5px solid #ffc107;padding:1rem;margin:1rem 0;border-radius:4px}.download-link{display:inline-flex;align-items:center;gap:8px;background-color:#007bff;color:white;padding:0.75rem 1.5rem;text-decoration:none;border-radius:4px;margin:1rem 0;font-weight:500;box-shadow:0 2px 4px rgba(0,0,0,0.1);transition:all 0.2s ease}.download-link:hover{background-color:#0056b3;transform:translateY(-1px);box-shadow:0 4px 6px rgba(0,0,0,0.1)}.download-icon{width:16px;height:16px;fill:currentColor}h1,h2,h3{color:#2c3e50;margin:0 0 1rem 0}h1{font-size:2rem;border-bottom:2px solid #eee;padding-bottom:0.5rem}h2{font-size:1.5rem;margin-top:2rem}h3{font-size:1.1rem;color:#856404;font-weight:500}</style></head><body><div class=\"content\">" > index.html
-#     - echo "<h1>secs4m:</h1>" >> index.html
+#       echo "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>secs</title><style>body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;line-height:1.6;max-width:800px;margin:2rem auto;padding:0 1rem;color:#333;background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);min-height:100vh}.content{background:white;padding:2rem;border-radius:1rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);margin:2rem 0}.warning{background-color:#fff3cd;border-left:5px solid #ffc107;padding:1rem;margin:1rem 0;border-radius:4px}.download-link{display:inline-flex;align-items:center;gap:8px;background-color:#007bff;color:white;padding:0.75rem 1.5rem;text-decoration:none;border-radius:4px;margin:1rem 0;font-weight:500;box-shadow:0 2px 4px rgba(0,0,0,0.1);transition:all 0.2s ease}.download-link:hover{background-color:#0056b3;transform:translateY(-1px);box-shadow:0 4px 6px rgba(0,0,0,0.1)}.download-icon{width:16px;height:16px;fill:currentColor}h1,h2,h3{color:#2c3e50;margin:0 0 1rem 0}h1{font-size:2rem;border-bottom:2px solid #eee;padding-bottom:0.5rem}h2{font-size:1.5rem;margin-top:2rem}h3{font-size:1.1rem;color:#856404;font-weight:500}</style></head><body><div class=\"content\">" > index.html
+#     - echo "<h1>secs:</h1>" >> index.html
 #     - echo "<div class=\"warning\"><h3>WARNING - This is designed to only demonestrate how the functional testing pipeline works. You can change it with your own desired configuration</h3></div>" >> index.html
 #     - echo "<h2>Sample Results:</h2>" >> index.html
 #     - echo "<a href=\"mean.nc\" class=\"download-link\"><svg class=\"download-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z\"/></svg>Download the average data data</a>" >> index.html
 #     - echo "</div></body></html>" >> index.html
-#     - cp /tmp/secs4m/*/error.log $CI_PROJECT_DIR/build/func_test/ || echo "You are error free! Good to go ..."
-#     - cp /tmp/secs4m/*/config.json $CI_PROJECT_DIR/build/func_test/ || echo "How did you wrap it that I don't see your config!"
+#     - cp /tmp/secs/*/error.log $CI_PROJECT_DIR/build/func_test/ || echo "You are error free! Good to go ..."
+#     - cp /tmp/secs/*/config.json $CI_PROJECT_DIR/build/func_test/ || echo "How did you wrap it that I don't see your config!"
 #     - cp -r * $CI_PROJECT_DIR/build/func_test # DON'T CHANGE THIS LINE
 
 #   artifacts:
@@ -148,12 +148,12 @@ prod-test:
     - eval "$(bin/micromamba shell hook --shell bash)"
     - make micromamba-dep-install
     - micromamba activate ./plugin_env
-    - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs4m_wrapper
+    - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs_wrapper
     - freva-plugin --list
-    - freva-plugin secs4m year=2024 project=user-b381971 product=grid experiment=eobs outputdir=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test caption="secs4m production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs4m/-/jobs/$CI_JOB_ID" -vvv
+    - freva-plugin secs year=2024 project=user-b381971 product=grid experiment=eobs crop_type="maize" outputdir=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs/prod-test caption="secs production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs/-/jobs/$CI_JOB_ID" -vvv
     #####################################################
 
-    - export PROJECT_DIR=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs4m/prod-test
+    - export PROJECT_DIR=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs/prod-test
     - FREVA_JOB_ID=$(ls -t $PROJECT_DIR | head -n 1) # DON'T CHANGE THIS LINE
     - export JOB_URL=https://www.xces.dkrz.de/history/$FREVA_JOB_ID/results/ ## 🔔NOTE: CHANGE THIS LINE TO YOUR OWN PROJECT URL
     #####################################################
@@ -242,6 +242,6 @@ pages:
   artifacts:
     paths:
     - public
-  # only:
-  # - main
-  # - master
+  only:
+  - main
+  - master

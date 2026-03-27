@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 MINIFORGE := $(PWD)/miniforge
 ENV_PREFIX := $(PWD)/plugin_env
@@ -19,10 +19,10 @@ define PRINT_HELP_PYSCRIPT
 import re, sys
 
 for line in sys.stdin:
-	match = re.match(r'^([a-zA-Z_-]+):.*?## (.*)$$', line)
+	match = re.match(r'^([^\s:]+):.*?## (.*)$$', line)
 	if match:
 		target, help = match.groups()
-		print("\033[32m%-20s\033[0m %s" % (target, help))
+		print("\033[32m%-25s\033[0m %s" % (target, help))
 endef
 export PRINT_HELP_PYSCRIPT
 
@@ -60,22 +60,22 @@ clean-test: ## remove test and coverage artifacts
 	rm -fr htmlcov/
 	rm -fr .pytest_cache
 
-clean-venv:  # remove the virtual environment
+clean-venv: ## remove the dev virtual environment
 	rm -rf venv
 
 lint/python: ## Check Python code
-	$(PYTHON) -m flake8 secs4m_wrapper.py src/secs4m src/tests
-	$(PYTHON) -m black --check secs4m_wrapper.py src/secs4m src/tests
-	$(PYTHON) -m isort --check secs4m_wrapper.py src/secs4m src/tests
-	$(PYTHON) -m blackdoc --check secs4m_wrapper.py src/secs4m src/tests
+	$(PYTHON) -m flake8 secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m black --check secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m isort --check secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m blackdoc --check secs_wrapper.py src/secs src/tests
 	$(PYTHON) -m reuse lint
 
-lint: lint/python
+lint: lint/python ## apply all code checks together
 
 formatting:
-	$(ISORT) secs4m_wrapper.py src/secs4m src/tests
-	$(BLACK) secs4m_wrapper.py src/secs4m src/tests
-	$(BLACKDOC) secs4m_wrapper.py src/secs4m src/tests
+	$(PYTHON) -m isort secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m black secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m blackdoc secs_wrapper.py src/secs src/tests
 
 quick-test: ## run tests quickly, with local venv
 	$(PYTHON) -m pytest
@@ -86,7 +86,7 @@ test: ## run tox
 test-all: test test-docs ## run tests and test the docs
 
 coverage: ## check code coverage quickly, with local venv
-	$(PYTHON) -m pytest --cov src/secs4m --cov-report=html
+	$(PYTHON) -m pytest --cov src/secs --cov-report=html
 
 docs: ## generate Sphinx HTML documentation, including API docs
 	cp CHANGELOG.md docs/changelog.md
@@ -102,9 +102,6 @@ test-docs: ## generate Sphinx HTML documentation, including API docs
 reuse-annotate: ## generate REUSE .license sidecars and required license texts
 	$(PYTHON) .reuse/add_license.py autofill
 	$(PYTHON) -m reuse lint
-
-clean-license: ## remove generated REUSE .license sidecar files
-	find . -name '*.license' -not -path './venv/*' -delete
 
 servedocs: docs ## compile the docs watching for changes
 	watchmedo shell-command -p '*.rst' -c '$(MAKE) -C docs html SPHINXBUILD=../$(SPHINXBUILD)' -R -D .
@@ -126,16 +123,16 @@ micromamba-dep-install: clean ## install a conda environment so-called plugin_en
 prepare-freva: clean ## prepare the configuration files for FREVA, for CI/CD
 	python -m pytest src/tests/test_config_updates.py::test_prepare_freva -s
 
-clean-env:
+clean-env: ## remove the plugin_env/ folder with the plugin env
 	rm -rf $(ENV_PREFIX)
 
-env: clean-env
+env: clean-env ## create the plugin env at plugin_env from micromamba temp installation
 	curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(shell uname)-$(shell uname -m).sh"
 	bash Miniforge3-$(shell uname)-$(shell uname -m).sh -b -f -p $(MINIFORGE)
 	$(MINIFORGE)/bin/mamba env create -y -p $(ENV_PREFIX) -f $(ENV_FILE)
 	rm -rf Miniforge3-$(shell uname)-$(shell uname -m).sh $(MINIFORGE)
 
-env-update:
+env-update: ## update plugin env using micromamba temp installation
 	curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(shell uname)-$(shell uname -m).sh"
 	bash Miniforge3-$(shell uname)-$(shell uname -m).sh -b -f -p $(MINIFORGE)
 	$(MINIFORGE)/bin/mamba env update --prefix $(ENV_PREFIX) -f $(ENV_FILE) --prune

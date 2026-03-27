@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-"""pytest configuration script for secs4m."""
+"""pytest configuration script for secs."""
 
 
 from collections.abc import Iterator

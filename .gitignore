@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Byte-compiled / optimized / DLL files
 **/__pycache__/
@@ -147,7 +147,7 @@ cython_debug/
 static/
 
 docs/api
-secs4m/migrations/00*.py
+secs/migrations/00*.py
 docs/_static/orcid.*
 
 

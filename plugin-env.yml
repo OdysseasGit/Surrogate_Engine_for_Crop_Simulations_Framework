@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-name: secs4m_plugin
+name: secs
 channels:
   - conda-forge
 dependencies:

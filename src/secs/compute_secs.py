@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Compute SECS4M predictions from a JSON configuration file.
+"""Compute SECS predictions from a JSON configuration file.
 
-This module reads the Freva wrapper-generated JSON payload, runs the SECS4M
+This module reads the Freva wrapper-generated JSON payload, runs the SECS
 prediction pipeline, and writes the resulting output filepath back for the
 wrapper to consume.
 """
@@ -15,14 +15,14 @@ from typing import Any
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from secs4m.pipeline import feed_secs4m
+    from secs.pipeline import feed_secs
 else:
-    from .pipeline import feed_secs4m
+    from .pipeline import feed_secs
 
 
 def main(config_path: str) -> None:
     """
-    Run the SECS4M compute pipeline from a JSON configuration file.
+    Run the SECS compute pipeline from a JSON configuration file.
 
     Parameters:
         config_path: str
@@ -40,15 +40,17 @@ def main(config_path: str) -> None:
     filepaths = cfg["filepaths"]
     predictions_dir = cfg["predictions_dir"]
     preprocessed_dir = cfg["preprocessed_dir"]
+    crop_type = cfg["crop_type"].lower()
 
-    result_file = feed_secs4m(
+    result_file = feed_secs(
         year=year,
         experiment_name=experiment_name,
         filepaths=filepaths,
         predictions_dir=predictions_dir,
         preprocessed_dir=preprocessed_dir,
+        crop_type=crop_type,
     )
-    print(f"[compute_secs4m] result: {result_file}")
+    print(f"[compute_secs] result: {result_file}")
 
     result_filepath = cfg.get("result_filepath")
     if result_filepath:

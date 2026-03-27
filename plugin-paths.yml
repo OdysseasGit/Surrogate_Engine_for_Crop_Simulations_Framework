@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 paths:
   lsm: /work/bm1159/XCES/xces-work/data/crawl_my_data/user-b381971/grid/ecmwf/lsm/lsm/fx/user_data/lsm/r0i0p0/lsm_fx_lsm_lsm_r0i0p0_201311290000-201311290000.nc

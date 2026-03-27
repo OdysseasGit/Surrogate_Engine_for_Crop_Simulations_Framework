@@ -7,10 +7,15 @@
 This helper script reads shortcut definitions from ``.reuse/shortcuts.yaml``
 and applies them through ``reuse annotate``.
 
+It does not rely on directly importing internals from REUSE anymore, but instead on
+the ``reuse`` command line tool, as the add_argument is not available anymore for
+newer reuse versions (e.g. >v5.0.0).
+
 It supports two modes:
 
 - explicit mode:
-  apply one of the configured shortcuts to one or more given files
+  apply one of the configured shortcuts to one or more given files while
+  forwarding additional ``reuse annotate`` arguments unchanged
 - autofill mode:
   walk through all tracked repository files, classify them according to
   ``.reuse/autofill.yaml``, and apply the matching shortcut automatically
@@ -23,14 +28,14 @@ configured shortcuts exist in ``LICENSES/``.
 
 Usage::
 
-    python .reuse/add_license.py [docs|code|supp] file...
-    python .reuse/add_license.py autofill
-    python .reuse/add_license.py ... --check
+    python .reuse/add_license.py [docs|code|supp] file... [reuse-annotate-options...]
+    python .reuse/add_license.py autofill [--check]
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -43,25 +48,44 @@ AUTOFILL_FILE = REPO_ROOT / ".reuse" / "autofill.yaml"
 LICENSES_DIR = REPO_ROOT / "LICENSES"
 
 
-def load_yaml(path: Path) -> dict:
-    """Load a YAML file and return its contents.
+_LICENSE_LINE_RE = re.compile(
+    r"^.*SPDX-License-Identifier:\s*.+(?:\n|$)", re.MULTILINE
+)
 
-    Parameters:
-        path: Path
-            Path to the YAML file.
 
-    Returns:
-        dict
-            Parsed YAML content. If the file does not exist or is empty,
-            an empty dictionary is returned.
+def strip_license_identifiers(path: Path) -> None:
+    """Remove existing SPDX license identifier lines from a file and sidecar.
+
+    This keeps ``reuse annotate`` idempotent when rerun on files that already
+    contain inline SPDX headers or ``.license`` sidecars with outdated or
+    duplicate license lines. Binary files or files that cannot be decoded as
+    UTF-8 are left untouched.
     """
+    candidates = [REPO_ROOT / path, REPO_ROOT / f"{path.as_posix()}.license"]
+
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+
+        try:
+            content = candidate.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+
+        updated = _LICENSE_LINE_RE.sub("", content)
+        if updated != content:
+            candidate.write_text(updated, encoding="utf-8")
+
+
+def load_yaml(path: Path) -> dict:
+    """Load a YAML file and return its contents."""
     if not path.exists():
         return {}
     with path.open(encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse command-line arguments.
 
     Returns:
@@ -70,11 +94,7 @@ def parse_args() -> argparse.Namespace:
             optional file list, and dry-run flag.
     """
     parser = argparse.ArgumentParser(
-        prog=".reuse/generate_license.py",
-        usage=(
-            "%(prog)s [docs|code|supp] file... | "
-            "%(prog)s autofill [--check]"
-        ),
+        prog=".reuse/add_license.py",
         description=(
             "Apply REUSE license metadata using shortcuts defined in "
             ".reuse/shortcuts.yaml."
@@ -92,19 +112,41 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
-        "files",
-        nargs="*",
+        "rest",
+        nargs=argparse.REMAINDER,
         help=(
-            "Files to annotate in explicit mode. "
-            "Do not provide files together with 'autofill'."
+            "Additional arguments. In explicit mode these are forwarded to "
+            "'reuse annotate'. In autofill mode only '--check' is accepted."
         ),
     )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Print the planned actions instead of executing reuse annotate (dry run).",
-    )
-    return parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def parse_autofill_check(rest: list[str]) -> bool:
+    """Validate autofill arguments and return dry-run mode."""
+    if not rest:
+        return False
+    if rest == ["--check"]:
+        return True
+    raise SystemExit("autofill only accepts the '--check' option")
+
+
+def split_explicit_args(rest: list[str]) -> tuple[list[Path], list[str]]:
+    """Split explicit-mode arguments into file paths and annotate options.
+
+    Explicit mode expects file paths first, followed by optional
+    ``reuse annotate`` flags that should be forwarded unchanged.
+    """
+    files: list[Path] = []
+    option_start = len(rest)
+
+    for idx, arg in enumerate(rest):
+        if arg.startswith("-"):
+            option_start = idx
+            break
+        files.append(Path(arg))
+
+    return files, rest[option_start:]
 
 
 def iter_tracked_files() -> list[Path]:
@@ -184,7 +226,16 @@ def classify_file(path: Path, config: dict) -> str:
     return "code"
 
 
-def build_cmd(shortcut: dict, files: list[Path]) -> list[str]:
+def has_option(args: list[str], option: str) -> bool:
+    """Check whether an option appears in a forwarded argument list."""
+    return any(arg == option or arg.startswith(option + "=") for arg in args)
+
+
+def build_cmd(
+    shortcut: dict,
+    files: list[Path],
+    extra_args: list[str] | None = None,
+) -> list[str]:
     """Build a ``reuse annotate`` command.
 
     Parameters:
@@ -197,16 +248,27 @@ def build_cmd(shortcut: dict, files: list[Path]) -> list[str]:
         cmd: list[str]
             Command argument list suitable for ``subprocess.run``.
     """
-    cmd = ["reuse", "annotate", "--fallback-dot-license"]
+    extra_args = extra_args or []
+    cmd = ["reuse", "annotate"]
 
-    if shortcut.get("copyright"):
+    if not has_option(extra_args, "--copyright") and shortcut.get("copyright"):
         cmd += ["--copyright", str(shortcut["copyright"])]
-    if shortcut.get("year"):
+    if not has_option(extra_args, "--year") and shortcut.get("year"):
         cmd += ["--year", str(shortcut["year"])]
-    if shortcut.get("license"):
+    if not has_option(extra_args, "--license") and shortcut.get("license"):
         cmd += ["--license", str(shortcut["license"])]
 
-    cmd += [path.as_posix() for path in files]
+    dot_license_flags = {
+        "--fallback-dot-license",
+        "--force-dot-license",
+        "--skip-unrecognised",
+    }
+    if not any(has_option(extra_args, flag) for flag in dot_license_flags):
+        cmd.append("--fallback-dot-license")
+
+    cmd += extra_args
+    if files:
+        cmd += [path.as_posix() for path in files]
     return cmd
 
 
@@ -234,7 +296,9 @@ def ensure_license_texts(shortcuts: dict, check: bool) -> None:
 
     For standard SPDX licenses, missing license texts are downloaded with
     ``reuse download``. For custom ``LicenseRef-*`` licenses, the text file
-    must already exist in ``LICENSES/``.
+    must already exist in ``LICENSES/``. License text files in ``LICENSES/``
+    that are no longer referenced by any configured shortcut are removed.
+
 
     Parameters:
         shortcuts: dict
@@ -257,6 +321,15 @@ def ensure_license_texts(shortcuts: dict, check: bool) -> None:
         )
         if not check:
             LICENSES_DIR.mkdir(exist_ok=True)
+    else:
+        expected_files = {f"{license_id}.txt" for license_id in license_ids}
+        for license_file in sorted(LICENSES_DIR.glob("*.txt")):
+            if license_file.name in expected_files:
+                continue
+            rel_license_file = license_file.relative_to(REPO_ROOT).as_posix()
+            actions.append(f"rm {rel_license_file}")
+            if not check:
+                license_file.unlink()
 
     for license_id in license_ids:
         license_file = LICENSES_DIR / f"{license_id}.txt"
@@ -292,7 +365,12 @@ def ensure_license_texts(shortcuts: dict, check: bool) -> None:
             print(action)
 
 
-def run_reuse(shortcut: dict, files: list[Path], check: bool) -> None:
+def run_reuse(
+    shortcut: dict,
+    files: list[Path],
+    check: bool,
+    extra_args: list[str] | None = None,
+) -> None:
     """Run ``reuse annotate`` or print the planned action.
 
     Parameters:
@@ -303,19 +381,19 @@ def run_reuse(shortcut: dict, files: list[Path], check: bool) -> None:
         check: bool
             If True, print the planned file-to-license mapping instead of
             executing the command.
+        extra_args: list[str]
+            Additional arguments to pass to ``reuse annotate``.
 
     Returns:
         None
     """
-    if not files:
+    if not files and not extra_args:
         return
 
-    cmd = build_cmd(shortcut, files)
+    cmd = build_cmd(shortcut, files, extra_args=extra_args)
 
     if check:
-        license_name = shortcut.get("license", "<no license>")
-        for f in files:
-            print(f"{license_name} -> {f}")
+        print(" ".join(cmd))
         return
 
     try:
@@ -325,15 +403,21 @@ def run_reuse(shortcut: dict, files: list[Path], check: bool) -> None:
 
 
 def apply_explicit(
-    mode: str, files: list[str], shortcuts: dict, check: bool
+    mode: str,
+    files: list[Path],
+    annotate_args: list[str],
+    shortcuts: dict,
+    check: bool,
 ) -> None:
     """Apply one explicit shortcut to the given files.
 
     Parameters:
         mode: str
             Shortcut name selected on the command line.
-        files: list[str]
+        files: list[Path]
             Files to annotate.
+        annotate_args: list[str]
+            Additional ``reuse annotate`` arguments to forward.
         shortcuts: dict
             Shortcut definitions loaded from ``.reuse/shortcuts.yaml``.
         check: bool
@@ -344,10 +428,12 @@ def apply_explicit(
     """
     if mode not in shortcuts:
         raise SystemExit(f"Unknown mode: {mode}")
-    if not files:
-        raise SystemExit(f"{mode} mode requires at least one file")
 
-    run_reuse(shortcuts[mode], [Path(file) for file in files], check)
+    if not check:
+        for path in files:
+            strip_license_identifiers(path)
+
+    run_reuse(shortcuts[mode], files, check, extra_args=annotate_args)
 
 
 def apply_autofill(shortcuts: dict, config: dict, check: bool) -> None:
@@ -388,28 +474,28 @@ def apply_autofill(shortcuts: dict, config: dict, check: bool) -> None:
         buckets.setdefault(kind, []).append(path)
 
     for kind, files in buckets.items():
+        if not check:
+            for path in files:
+                strip_license_identifiers(path)
         run_reuse(shortcuts[kind], files, check)
 
 
-def main() -> int:
-    """Run the command-line interface.
-
-    Returns:
-        int
-            Process exit code. Returns 0 on success.
-    """
-    args = parse_args()
+def main(argv: list[str] | None = None) -> int:
+    """Run the command-line interface."""
+    args = parse_args(argv)
     shortcuts = load_yaml(SHORTCUTS_FILE)
-    ensure_license_texts(shortcuts, args.check)
 
     if args.mode == "autofill":
-        if args.files:
-            raise SystemExit("autofill does not accept file arguments")
+        check = parse_autofill_check(args.rest)
+        ensure_license_texts(shortcuts, check)
         config = load_yaml(AUTOFILL_FILE)
-        apply_autofill(shortcuts, config, args.check)
+        apply_autofill(shortcuts, config, check)
         return 0
 
-    apply_explicit(args.mode, args.files, shortcuts, args.check)
+    files, annotate_args = split_explicit_args(args.rest)
+    check = has_option(annotate_args, "--check")
+    ensure_license_texts(shortcuts, check)
+    apply_explicit(args.mode, files, annotate_args, shortcuts, check)
     return 0
 
 

@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 [build-system]
 build-backend = 'setuptools.build_meta'
 requires = ['setuptools >= 61.0']
 
 [project]
-name = "secs4m"
+name = "secs"
 dynamic = ["version"]
-description = "secs4m"
+description = "secs"
 
 readme = "README.md"
 authors = [
@@ -42,12 +42,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = 'https://gitlab.dkrz.de/freva/plugins4freva/secs4m'
+Homepage = 'https://gitlab.dkrz.de/bm1159/plugins4freva/secs'
 
-Documentation = "https://secs4m.readthedocs.io/en/latest/"
+Documentation = "https://secs4m-585452.gitlab-pages.dkrz.de/docs/"
 
-Source = "https://gitlab.dkrz.de/freva/plugins4freva/secs4m"
-Tracker = "https://gitlab.dkrz.de/freva/plugins4freva/secs4m/issues/"
+Source = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs"
+Tracker = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs/issues/"
 
 
 [project.optional-dependencies]
@@ -75,8 +75,8 @@ docs = [
     "myst_parser",
 ]
 dev = [
-    "secs4m[testsite]",
-    "secs4m[docs]",
+    "secs[testsite]",
+    "secs[docs]",
     "PyYAML",
     "toml",
 ]
@@ -90,7 +90,7 @@ license-files = ["LICENSES/*"]
 package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
-secs4m = ["py.typed"]
+secs = ["py.typed"]
 
 [tool.setuptools.packages.find]
 namespaces = false
@@ -106,9 +106,9 @@ addopts = '-v'
 [tool.isort]
 profile = "black"
 line_length = 79
-src_paths = ["secs4m"]
+src_paths = ["secs"]
 float_to_top = true
-known_first_party = "secs4m"
+known_first_party = "secs"
 
 [tool.black]
 line-length = 79

@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Data feeding pipeline for SECS4M using ERA5 and 0.25-degree EOBS inputs.
+"""Data feeding pipeline for SECS using ERA5 and 0.25-degree EOBS inputs.
 
 This module preprocesses the input weather files, prepares the feature arrays,
-runs the SECS4M model inference, masks the outputs with the land-sea mask, and
+runs the SECS model inference, masks the outputs with the land-sea mask, and
 writes the final NetCDF prediction product.
 """
 from __future__ import annotations
@@ -36,7 +36,9 @@ with open(yml_path, "r") as f:
     cfg_paths = yaml.safe_load(f)
 paths = cfg_paths["paths"]
 
-model_file = os.path.join(BASE_DIR, "secs4m_model.h5")
+models: dict[str, tuple[str, str]] = {
+    "maize": (os.path.join(BASE_DIR, "secs4m_model.h5"), "SECS4M"),
+}
 
 
 def _norm_units(u: str | None) -> str:
@@ -178,7 +180,7 @@ def standardize_units(
 
 def _resolve_names(ds_or_names: xr.Dataset | Iterable[str]) -> dict[str, str]:
     """
-    Resolve canonical SECS4M variable names for a dataset.
+    Resolve canonical SECS variable names for a dataset.
 
     Parameters:
         ds_or_names: xr.Dataset | Iterable[str]
@@ -240,7 +242,7 @@ def make_var_order(
     ds_or_names: xr.Dataset | Iterable[str], max_lag: int = 5
 ) -> list[str]:
     """
-    Build the ordered feature list for the SECS4M model input.
+    Build the ordered feature list for the SECS model input.
 
     Parameters:
         ds_or_names: xr.Dataset | Iterable[str]
@@ -601,9 +603,11 @@ def _dataset_to_feature_array(
     return np_reordered, reordered
 
 
-def _run_model_inference(np_reordered: np.ndarray) -> np.ndarray:
+def _run_model_inference(
+    np_reordered: np.ndarray, model_file: str
+) -> np.ndarray:
     """
-    Run the SECS4M model on the prepared feature array.
+    Run the SECS model on the prepared feature array.
 
     The input feature array is first reshaped into fixed-length time batches,
     then flattened across the spatial dimensions so the model can predict one
@@ -614,6 +618,8 @@ def _run_model_inference(np_reordered: np.ndarray) -> np.ndarray:
     Parameters:
         np_reordered: np.ndarray
             The stacked weather feature array.
+        model_file: str
+            filepath of the crop specific surrogate model
 
     Returns:
         predictions_final: np.ndarray
@@ -710,15 +716,16 @@ def _mask_predictions(
     return pred_xr_masked.rename(f"TWSO_{year}")
 
 
-def feed_secs4m(
+def feed_secs(
     year: int,
     experiment_name: str,
     filepaths: Sequence[str],
     predictions_dir: str,
     preprocessed_dir: str,
+    crop_type: str,
 ) -> str:
     """
-    Run the end-to-end SECS4M prediction pipeline.
+    Run the end-to-end SECS prediction pipeline.
 
     Parameters:
         year: int
@@ -731,21 +738,25 @@ def feed_secs4m(
             The directory in which the prediction file will be written.
         preprocessed_dir: str
             The directory in which preprocessed intermediates will be written.
+        crop_type: str
+            The crop type that indicates what model to use.
 
     Returns:
         predictions_flpth: str
             The final path to the generated prediction NetCDF file.
     """
     predictions_flpth = os.path.join(
-        os.sep, predictions_dir, f"{year}_TWSO_SECS4M_{experiment_name}.nc"
+        os.sep, predictions_dir, f"{year}_TWSO_SECS_{experiment_name}.nc"
     )
-    print("Feeding SECS4M:")
+    print("Feeding SECS:")
     print(f"year: {year}")
     print(f"experiment_name: {experiment_name}")
+    print(f"crop_type: {crop_type}")
     print(f"filepaths: {filepaths}")
     print(f"predictions_dir: {predictions_dir}")
     print(f"preprocessed_dir: {preprocessed_dir}")
 
+    model_file, model_name = models[crop_type]
     pr_flpth, tasmin_flpth, tasmax_flpth = _preprocess_inputs(
         experiment_name, filepaths, preprocessed_dir
     )
@@ -764,7 +775,7 @@ def feed_secs4m(
     np_reordered, _ = _dataset_to_feature_array(
         merged_vars, merged_vars_lagged_slice
     )
-    predictions_final = _run_model_inference(np_reordered)
+    predictions_final = _run_model_inference(np_reordered, model_file)
 
     pred_xr = xr.DataArray(
         predictions_final.squeeze(),
@@ -780,5 +791,7 @@ def feed_secs4m(
     pred_xr_masked = _mask_predictions(pred_xr, lsm_binary_remaped_flpth, year)
     pred_xr_masked.to_netcdf(predictions_flpth)
     print(f"Finished predictions with {experiment_name}: {predictions_flpth}")
-    add_metadata(predictions_flpth, "Odysseas Vlachopoulos")
+    add_metadata(
+        predictions_flpth, crop_type, model_name, "Odysseas Vlachopoulos"
+    )
     return predictions_flpth

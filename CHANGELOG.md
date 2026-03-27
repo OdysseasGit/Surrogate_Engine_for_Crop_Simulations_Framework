@@ -1,12 +1,33 @@
 <!--
 SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 
-SPDX-License-Identifier: CC-BY-4.0
+SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
 # Changelog
 
 All notable changes to this project are documented in this file.
+
+## v2603.2.1 - 2026-03-24
+
+### Added
+
+- Option to select crop type specific SECS surrogate model (e.g. SECS4M for maize) via
+  `crop_type` facet.
+
+> ⚠️ **Note:** ⚠️
+>
+> #### currently the plugin only supports _maize_ as `crop_type`
+
+### Changed
+
+- Plugin name to SECS, all code base from SECS4M to SECS, also in documentation.
+- Code license to GPL-3.0-or-later.
+
+### Fixed
+
+- Makefile minor issues.
+
 
 ## v2603.1.1 - 2026-03-23
 

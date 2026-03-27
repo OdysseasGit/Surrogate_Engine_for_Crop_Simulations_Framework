@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 #
-# SPDX-License-Identifier: LicenseRef-Proprietary
+# SPDX-License-Identifier: GPL-3.0-or-later
 
-"""secs4m package.
+"""secs package.
 
-The package provides the SECS4M prediction pipeline, preprocessing helpers for
+The package provides the SECS prediction pipeline, preprocessing helpers for
 ERA5 and EOBS inputs, and metadata utilities for the generated NetCDF outputs.
-The main workflow entry point is `secs4m.pipeline.feed_secs4m`.
+The main workflow entry point is `secs.pipeline.feed_secs`.
 """
 
 from __future__ import annotations
