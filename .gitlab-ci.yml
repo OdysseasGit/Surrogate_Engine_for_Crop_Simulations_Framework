@@ -242,6 +242,6 @@ pages:
   artifacts:
     paths:
     - public
-  # only:
-  # - main
-  # - master
+  only:
+  - main
+  - master

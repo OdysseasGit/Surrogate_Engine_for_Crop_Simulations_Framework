@@ -296,7 +296,9 @@ def ensure_license_texts(shortcuts: dict, check: bool) -> None:
 
     For standard SPDX licenses, missing license texts are downloaded with
     ``reuse download``. For custom ``LicenseRef-*`` licenses, the text file
-    must already exist in ``LICENSES/``.
+    must already exist in ``LICENSES/``. License text files in ``LICENSES/``
+    that are no longer referenced by any configured shortcut are removed.
+
 
     Parameters:
         shortcuts: dict
@@ -319,6 +321,15 @@ def ensure_license_texts(shortcuts: dict, check: bool) -> None:
         )
         if not check:
             LICENSES_DIR.mkdir(exist_ok=True)
+    else:
+        expected_files = {f"{license_id}.txt" for license_id in license_ids}
+        for license_file in sorted(LICENSES_DIR.glob("*.txt")):
+            if license_file.name in expected_files:
+                continue
+            rel_license_file = license_file.relative_to(REPO_ROOT).as_posix()
+            actions.append(f"rm {rel_license_file}")
+            if not check:
+                license_file.unlink()
 
     for license_id in license_ids:
         license_file = LICENSES_DIR / f"{license_id}.txt"
