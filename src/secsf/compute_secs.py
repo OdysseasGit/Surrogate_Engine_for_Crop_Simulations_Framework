@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Compute SECS predictions from a JSON configuration file.
+"""Compute SECSF predictions from a JSON configuration file.
 
-This module reads the Freva wrapper-generated JSON payload, runs the SECS
+This module reads the Freva wrapper-generated JSON payload, runs the SECSF
 prediction pipeline, and writes the resulting output filepath back for the
 wrapper to consume.
 """
@@ -15,14 +15,14 @@ from typing import Any
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from secs.pipeline import feed_secs
+    from secsf.pipeline import feed_secsf
 else:
-    from .pipeline import feed_secs
+    from .pipeline import feed_secsf
 
 
 def main(config_path: str) -> None:
     """
-    Run the SECS compute pipeline from a JSON configuration file.
+    Run the SECSF compute pipeline from a JSON configuration file.
 
     Parameters:
         config_path: str
@@ -42,7 +42,7 @@ def main(config_path: str) -> None:
     preprocessed_dir = cfg["preprocessed_dir"]
     crop_type = cfg["crop_type"].lower()
 
-    result_file = feed_secs(
+    result_file = feed_secsf(
         year=year,
         experiment_name=experiment_name,
         filepaths=filepaths,
@@ -50,7 +50,7 @@ def main(config_path: str) -> None:
         preprocessed_dir=preprocessed_dir,
         crop_type=crop_type,
     )
-    print(f"[compute_secs] result: {result_file}")
+    print(f"[compute_secsf] result: {result_file}")
 
     result_filepath = cfg.get("result_filepath")
     if result_filepath:

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Utilities for adding CF-compliant and project-specific metadata to SECS NetCDF
+"""Utilities for adding CF-compliant and project-specific metadata to SECSF NetCDF
 output files.
 
 This module defines the default global metadata for TWSO (Total Weight of Storage
@@ -16,7 +16,7 @@ from datetime import datetime
 from netCDF4 import Dataset
 
 # Default metadata for general NetCDF files
-# (i.e. SECS TWSO output, not AoC)
+# (i.e. SECSF TWSO output, not AoC)
 default_metadata = {
     "title": "{model_name} output, Total Weight of Storage Organs",
     "conventions": "CF-1.10",
@@ -110,7 +110,7 @@ def add_metadata(
     filepath: str, crop_type: str, model_name: str, author: str
 ) -> None:
     """
-    Add both global and variable-level metadata to a SECS output file.
+    Add both global and variable-level metadata to a SECSF output file.
 
     Parameters:
         filepath: str
@@ -118,7 +118,7 @@ def add_metadata(
         crop_type: str
             The specific crop type (e.g. maize)
         model_name: str
-            The name of the specific SECS model (e.g. SECS4M for maize)
+            The name of the specific SECSF model (e.g. SECS4M for maize)
         author: str
             The name of the person or process responsible for the file.
 

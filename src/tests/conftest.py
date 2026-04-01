@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""pytest configuration script for secs."""
+"""pytest configuration script for secsf."""
 
 
 from collections.abc import Iterator

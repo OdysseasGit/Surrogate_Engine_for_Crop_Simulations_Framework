@@ -4,9 +4,9 @@
 
 """
 
-# Title: Freva plugin wrapper for running the SECS surrogate crop model.
+# Title: Freva plugin wrapper for running the SECSF surrogate crop model.
 # Author: Odysseas Vlachopoulos
-# Project: SECS FREVA PLUGIN
+# Project: SECSF FREVA PLUGIN
 
 """
 
@@ -43,21 +43,21 @@ except ModuleNotFoundError:
     pass
 
 
-class Secs(plugin.PluginAbstract):
+class Secsf(plugin.PluginAbstract):
     ######################################################
     # Define the details for the plugin
     ######################################################
 
-    # [MANDATORY]: Version of the secs plugin (major, minor, patch) * Mandatory
+    # [MANDATORY]: Version of the SECSF plugin (major, minor, patch) * Mandatory
     __version__ = (2603, 2, 1)
-    # [MANDATORY]: Short Description of the secs plugin * Mandatory
-    __short_description__: str = "Crop-yield emulation from daily weather data with SECS surrogate model."
+    # [MANDATORY]: Short Description of the SECSF plugin * Mandatory
+    __short_description__: str = "Crop-yield emulation from daily weather data with SECSF surrogate model."
     # [OPTIONAL]: category this plugin belongs to
     __category__: Optional[str] = "extremes"
     # [OPTIONAL]: tags, that are the plugin can be described with and found by
     __tags__: Optional[list[str]] = [
         "crops",
-        "secs",
+        "secsf",
         "precipitation",
         "temperature",
     ]
@@ -68,7 +68,7 @@ class Secs(plugin.PluginAbstract):
     }
     # [OPTIONAL]: long description of the author of the plugin
     __long_description__: Optional[str] = (
-        "FREVA plugin for running the SECS surrogate crop model on daily "
+        "FREVA plugin for running the SECSF surrogate crop model on daily "
         "ERA5 or E-OBS forcing data for specific crop types. "
         "The surrogate model calculates TWSO (Total Weight of Storage Organs) and "
         "indexes the result back into the Databrowser."
@@ -127,7 +127,7 @@ class Secs(plugin.PluginAbstract):
             options={
                 "maize": "maize",
             },
-            help=("Select crop type specific SECS surrogate model."),
+            help=("Select crop type specific SECSF surrogate model."),
         ),
         CacheDirectory(
             name="cachedir",
@@ -137,7 +137,7 @@ class Secs(plugin.PluginAbstract):
         Directory(
             name="outputdir",
             default="$USER_OUTPUT_DIR/$SYSTEM_DATETIME",
-            help="Output directory for the SECS result NetCDF.",
+            help="Output directory for the SECSF result NetCDF.",
         ),
         Bool(
             name="cacheclear",
@@ -437,11 +437,11 @@ class Secs(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        script_path = this_dir / "src" / "secs" / "compute_secs.py"
+        script_path = this_dir / "src" / "secsf" / "compute_secs.py"
         compute_script = str(f"python {script_path}")
 
         print(
-            f"[Secs V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
+            f"[SECSF V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
@@ -465,7 +465,7 @@ class Secs(plugin.PluginAbstract):
         self.add_output_to_databrowser(
             plugin_output=result_file,
             project=config_dict["project"],
-            product=f"secs_{experiment_name}",
+            product=f"secsf_{experiment_name}",
             model=model_type[config_dict["crop_type"].lower()],
             ensemble=f"y{year}",
             time_frequency="1day",
@@ -492,5 +492,5 @@ if __name__ == "__main__":
         raise ValueError(
             "Usage: {} path_to_json_file.json".format(sys.argv[0])
         )
-    secs = Secs()
-    secs.run_tool(config_dict)
+    secsf = Secsf()
+    secsf.run_tool(config_dict)

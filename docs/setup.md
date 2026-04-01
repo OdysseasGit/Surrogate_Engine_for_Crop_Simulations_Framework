@@ -21,7 +21,7 @@ module load clint <project-module>
 > If you are not sure which project module to load, `module avail` will show
 > the modules currently available to you.
 
-## Integrating SECS as a Plugin
+## Integrating SECSF as a Plugin
 
 1. **Clone the plugin repository**
 
@@ -29,7 +29,7 @@ module load clint <project-module>
 
    ```bash
    cd <project-dir>/plugins
-   git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git
+   git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secsf.git
    ```
 
    > **Note**
@@ -54,7 +54,7 @@ module load clint <project-module>
    Once the repository is in place, build the local environment:
 
    ```bash
-   cd secs
+   cd secsf
    make env
    ```
 
@@ -74,7 +74,7 @@ module load clint <project-module>
 
    ```bash
    module load clint <freva_instance e.g. xces>
-   export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secs,secs_wrapper
+   export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secsf,secsf_wrapper
    freva plugin -l
    ```
 
@@ -89,11 +89,11 @@ are:
 - ERA5 example:
 
   ```bash
-  freva plugin secs year=2001 project=reanalysis product=reanalysis experiment=era5
+  freva plugin secsf year=2001 project=reanalysis product=reanalysis experiment=era5
   ```
 
 - E-OBS example:
 
   ```bash
-  freva plugin secs year=2001 project=user-b381971 product=grid experiment=eobs
+  freva plugin secsf year=2001 project=user-b381971 product=grid experiment=eobs
   ```

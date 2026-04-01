@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Preprocess ERA5 weather files for the SECS workflow.
+"""Preprocess ERA5 weather files for the SECSF workflow.
 
 The preprocessing step crops ERA5 tasmin, tasmax, and precipitation files to
 a fixed lon/lat box and returns the resulting filepaths.

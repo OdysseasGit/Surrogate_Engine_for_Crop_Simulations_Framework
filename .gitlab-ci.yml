@@ -91,11 +91,11 @@ lint:
 #     # Where you plug your plugin into the Freva evaluation
 #     # system
 #     #####################################################
-#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs_wrapper
+#     - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secsf_wrapper
 #     # to ensure that the plugin is correctly configured
 #     - freva-plugin --list
 #     # main command to run the plugin as you would do in the Freva evaluation system
-#     - freva-plugin secs -vvv
+#     - freva-plugin secsf -vvv
 
 
 #     - mkdir -p build/func_test # DON'T CHANGE THIS LINE
@@ -148,9 +148,9 @@ prod-test:
     - eval "$(bin/micromamba shell hook --shell bash)"
     - make micromamba-dep-install
     - micromamba activate ./plugin_env
-    - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secs_wrapper
+    - export EVALUATION_SYSTEM_PLUGINS=$CI_PROJECT_DIR,secsf_wrapper
     - freva-plugin --list
-    - freva-plugin secs year=2024 project=user-b381971 product=grid experiment=eobs crop_type="maize" outputdir=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs/prod-test caption="secs production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs/-/jobs/$CI_JOB_ID" -vvv
+    - freva-plugin secsf year=2024 project=user-b381971 product=grid experiment=eobs crop_type="maize" outputdir=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs/prod-test caption="secsf production test from CI pipeline $CI_PROJECT_URL/freva/plugins4freva/secs/-/jobs/$CI_JOB_ID" -vvv
     #####################################################
 
     - export PROJECT_DIR=/work/$ACCOUNT/XCES/xces-work/$GITLAB_USER_LOGIN/evaluation_system/output/secs/prod-test
