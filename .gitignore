@@ -74,6 +74,9 @@ instance/
 # Scrapy stuff:
 .scrapy
 
+# Other stuff:
+.codex
+
 # Sphinx documentation
 docs/_build/
 docs/changelog.md

@@ -71,8 +71,7 @@ lay of the land before going deeper into setup details or the API reference.
 
 > ⚠️ **Note:** ⚠️
 >
-> #### 1. currently the plugin only supports _maize_ as `crop_type`
-> #### 2. currently the plugin only works with these 2 datasets:
+> #### currently the plugin only works with these 2 datasets:
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
 >
