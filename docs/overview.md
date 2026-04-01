@@ -101,7 +101,7 @@ locate a few fixed resources used during the workflow:
 ## Output products and Databrowser indexing
 
 The pipeline produces one NetCDF for TWSO (Total Weight of Storage Organs), typically:
-`<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
+`<outputdir>/<year>_TWSO_SECSF_<experiment>.nc`
 
 > ⚠️ **Note:** ⚠️
 >
@@ -125,5 +125,5 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 In the current wrapper, `product_arg` is set to `secsf_<experiment>`, so the indexed
 products appear with names such as:
 
-- `reanalysis.secs_era5`
-- `user-b381971.secs_eobs`
+- `reanalysis.secsf_era5`
+- `user-b381971.secsf_eobs`
