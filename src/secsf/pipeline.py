@@ -2,10 +2,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Data feeding pipeline for SECS using ERA5 and 0.25-degree EOBS inputs.
+"""Data feeding pipeline for SECSF using ERA5 and 0.25-degree EOBS inputs.
 
 This module preprocesses the input weather files, prepares the feature arrays,
-runs the SECS model inference, masks the outputs with the land-sea mask, and
+runs the SECSF model inference, masks the outputs with the land-sea mask, and
 writes the final NetCDF prediction product.
 """
 from __future__ import annotations
@@ -180,7 +180,7 @@ def standardize_units(
 
 def _resolve_names(ds_or_names: xr.Dataset | Iterable[str]) -> dict[str, str]:
     """
-    Resolve canonical SECS variable names for a dataset.
+    Resolve canonical SECSF variable names for a dataset.
 
     Parameters:
         ds_or_names: xr.Dataset | Iterable[str]
@@ -242,7 +242,7 @@ def make_var_order(
     ds_or_names: xr.Dataset | Iterable[str], max_lag: int = 5
 ) -> list[str]:
     """
-    Build the ordered feature list for the SECS model input.
+    Build the ordered feature list for the SECSF model input.
 
     Parameters:
         ds_or_names: xr.Dataset | Iterable[str]
@@ -607,7 +607,7 @@ def _run_model_inference(
     np_reordered: np.ndarray, model_file: str
 ) -> np.ndarray:
     """
-    Run the SECS model on the prepared feature array.
+    Run the SECSF model on the prepared feature array.
 
     The input feature array is first reshaped into fixed-length time batches,
     then flattened across the spatial dimensions so the model can predict one
@@ -716,7 +716,7 @@ def _mask_predictions(
     return pred_xr_masked.rename(f"TWSO_{year}")
 
 
-def feed_secs(
+def feed_secsf(
     year: int,
     experiment_name: str,
     filepaths: Sequence[str],
@@ -725,7 +725,7 @@ def feed_secs(
     crop_type: str,
 ) -> str:
     """
-    Run the end-to-end SECS prediction pipeline.
+    Run the end-to-end SECSF prediction pipeline.
 
     Parameters:
         year: int
@@ -746,9 +746,9 @@ def feed_secs(
             The final path to the generated prediction NetCDF file.
     """
     predictions_flpth = os.path.join(
-        os.sep, predictions_dir, f"{year}_TWSO_SECS_{experiment_name}.nc"
+        os.sep, predictions_dir, f"{year}_TWSO_SECSF_{experiment_name}.nc"
     )
-    print("Feeding SECS:")
+    print("Feeding SECSF:")
     print(f"year: {year}")
     print(f"experiment_name: {experiment_name}")
     print(f"crop_type: {crop_type}")

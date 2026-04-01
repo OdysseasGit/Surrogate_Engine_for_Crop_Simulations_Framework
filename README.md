@@ -4,20 +4,20 @@ SPDX-FileCopyrightText: 2026 Odysseas Vlachopoulos
 SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
-# SECS
+# SECSF
 
-[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/pipelines?page=1&scope=all&ref=main)
-[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secs/-/graphs/main/charts)
+[![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/-/pipelines?page=1&scope=all&ref=main)
+[![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/-/graphs/main/charts)
 [![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://secs4m-585452.gitlab-pages.dkrz.de/docs/)
-<!-- [![Functional](https://img.shields.io/badge/Functional-Test-brown.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secs/func_test/) -->
-[![Production](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secs/prod_test/)
+<!-- [![Functional](https://img.shields.io/badge/Functional-Test-brown.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/func_test/) -->
+[![Production](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/prod_test/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat&labelColor=ef8336)](https://pycqa.github.io/isort/)
 [![PEP8](https://img.shields.io/badge/code%20style-pep8-orange.svg)](https://www.python.org/dev/peps/pep-0008/)
 <!-- [![Checked with mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/) -->
-[![REUSE status](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secs)](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secs)
+[![REUSE status](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secsf)](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secsf)
 
-This repository contains a **FREVA plugin** that runs the **SECS** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
+This repository contains a **FREVA plugin** that runs the **SECSF** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
 
 ## What this plugin does
 
@@ -26,18 +26,18 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 2. **Preprocessing into run cache**
    The plugin creates a preprocessing folder inside the FREVA cache and writes preprocessed forcing files there.
 3. **Model inference + postprocessing**
-   Runs the SECS TensorFlow model, creates a NetCDF output, and adds CF-friendly metadata.
+   Runs the SECSF TensorFlow model, creates a NetCDF output, and adds CF-friendly metadata.
 4. **Index results back into the Databrowser**
    The plugin can ingest the produced NetCDF into Solr so results are searchable in the Databrowser.
 
 ## Repository layout
 
-- `secs_wrapper.py`
+- `secsf_wrapper.py`
   FREVA plugin wrapper (Solr facet parameters, databrowser file resolution, environment wiring, and output indexing).
 - `src/compute_secs.py`
   Runner script: reads `out.json`, calls `pipeline.feed_secs(...)`, and writes back the produced output path.
 - `src/pipeline.py`
-  The SECS pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
+  The SECSF pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
 - `src/module_guardrail_preprocess_era5_plugin.py`
   ERA5 preprocessing.
 - `src/module_guardrail_preprocess_eobs_plugin.py`
@@ -55,7 +55,7 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 - `project` (mandatory, Solrfield) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
 - `product` (mandatory, Solrfield) —  `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory, Solrfield) — `era5` or `eobs`
-- `crop_type` (mandatory) — crop type specific SECS surrogate model (e.g. SECS4M for maize)
+- `crop_type` (mandatory) — crop type specific SECSF surrogate model (e.g. SECS4M for maize)
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
@@ -67,7 +67,7 @@ This repository contains a **FREVA plugin** that runs the **SECS** surrogate cro
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
 >
-> The SECS model can handle input datasets with spatial resolution of 0.25 degrees
+> The SECSF model can handle input datasets with spatial resolution of 0.25 degrees
 > or coarser, **but not finer resolutions.**
 >
 > Due to the training setup, the supported input domain is the extended European
@@ -91,7 +91,7 @@ The wrapper resolves different variable names depending on experiment:
 ## Output products and Databrowser indexing
 
 The pipeline produces one NetCDF for TWSO (Total Weight of Storage Organs), typically:
-`<outputdir>/<year>_TWSO_SECS_<experiment>.nc`
+`<outputdir>/<year>_TWSO_SECSF_<experiment>.nc`
 
 > ⚠️ **Note:** ⚠️
 >
@@ -112,9 +112,9 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
 
-In the current wrapper, `product_arg` is set to `secs_<experiment>` so you will see products like:
-- `reanalysis.secs_era5`
-- `user-b381971.secs_eobs`
+In the current wrapper, `product_arg` is set to `secsf_<experiment>` so you will see products like:
+- `reanalysis.secsf_era5`
+- `user-b381971.secsf_eobs`
 
 
 ## Connection and Module Loading
@@ -132,9 +132,9 @@ module load clint <project-module>
 > avaiable modules via `module avail`.
 
 
-## Integrating SECS as a Plugin
+## Integrating SECSF as a Plugin
 
-To integrate SECS into your Freva instance, follow these steps:
+To integrate SECSF into your Freva instance, follow these steps:
 
 1. **Clone the Plugin Repository:**
 
@@ -142,7 +142,7 @@ To integrate SECS into your Freva instance, follow these steps:
 
     ```bash
     cd <project-dir>/plugins
-    git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git
+    git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secsf.git
     ```
 
     > **Note**
@@ -167,7 +167,7 @@ To integrate SECS into your Freva instance, follow these steps:
     After cloning the repository, install the required packages:
 
     ```bash
-    cd secs
+    cd secsf
     make env
     ```
 
@@ -186,7 +186,7 @@ To integrate SECS into your Freva instance, follow these steps:
 
     ```bash
     module load clint <freva_instance e.g. xces>
-    export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secs,secs_wrapper
+    export EVALUATION_SYSTEM_PLUGINS=<project-dir>/secsf,secsf_wrapper
     freva plugin -l
     ```
 
@@ -198,23 +198,23 @@ The plugin parameters are `key=value`:
 
 - ERA5 example:
     ```bash
-    freva plugin secs year=2001 project=reanalysis product=reanalysis experiment=era5
+    freva plugin secsf year=2001 project=reanalysis product=reanalysis experiment=era5
     ```
 
 - E-OBS example:
     ```bash
-    freva plugin secs year=2001 project=user-b381971 product=grid experiment=eobs
+    freva plugin secsf year=2001 project=user-b381971 product=grid experiment=eobs
     ```
 
 
 ## Development and contribution
 
-To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git) from
+To use this in a development setup, clone the [source code](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf.git) from
 gitlab, install the tool and make your changes:
 
 ```bash
-git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secs.git
-cd secs
+git clone https://gitlab.dkrz.de/bm1159/plugins4freva/secsf.git
+cd secsf
 make env
 ```
 
@@ -240,7 +240,7 @@ The plugin code and configuration are currently managed as proprietary via
 `CC-BY-4.0`.
 
 The NetCDF metadata written by the plugin currently contains
-`GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secs/module_add_metadata_plugin.py)
+`GPL-3.0-or-later`. See [`module_add_metadata_plugin.py`](./src/secsf/module_add_metadata_plugin.py)
 for the exact metadata template.
 
 ## Contact

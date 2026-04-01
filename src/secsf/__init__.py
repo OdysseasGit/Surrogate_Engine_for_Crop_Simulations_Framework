@@ -2,11 +2,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""secs package.
+"""SECSF package.
 
-The package provides the SECS prediction pipeline, preprocessing helpers for
+The package provides the SECSF prediction pipeline, preprocessing helpers for
 ERA5 and EOBS inputs, and metadata utilities for the generated NetCDF outputs.
-The main workflow entry point is `secs.pipeline.feed_secs`.
+The main workflow entry point is `secsf.pipeline.feed_secs`.
 """
 
 from __future__ import annotations

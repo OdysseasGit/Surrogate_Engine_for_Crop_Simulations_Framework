@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Preprocess downloaded 0.25-degree EOBS weather files.
+"""Preprocess downloaded 0.25-degree EOBS weather files for the SECSF workflow.
 
 The preprocessing step crops EOBS files to the reference XCES spatial extent,
 shifts the time coordinate by 12 hours, and returns the resulting filepaths.

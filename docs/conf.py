@@ -27,7 +27,7 @@ if not os.path.exists("_static"):
 
 # isort: off
 sys.path.insert(0, os.path.abspath("../src"))
-import secs
+import secsf
 
 # isort: on
 
@@ -42,21 +42,21 @@ def generate_apidoc(app):
 api = Path("api")
 
 if not api.exists():
-    generate_apidoc(secs)
+    generate_apidoc(secsf)
 
 
 # -- Plugin information -----------------------------------------------------
 
-project = "secs"
+project = "secsf"
 
 author = "Odysseas Vlachopoulos"
 
 
 # linkcheck_ignore = [
-#     # we do not check link of the secs as the
-#     # badges might not yet work everywhere. Once secs
+#     # we do not check link of the secsf as the
+#     # badges might not yet work everywhere. Once secsf
 #     # is settled, the following link should be removed
-#     r"https://.*secs"
+#     r"https://.*secsf"
 # ]
 
 

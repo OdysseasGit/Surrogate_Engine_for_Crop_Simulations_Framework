@@ -18,10 +18,10 @@
       "conda_dependencies": "r-base, pip",
       "add_assets": "yes",
       "pip_dependencies": "numpy",
-      "plugin_title": "secs",
-      "plugin_slug": "secs",
-      "plugin_folder": "secs",
-      "plugin_short_description": "secs",
+      "plugin_title": "secsf",
+      "plugin_slug": "secsf",
+      "plugin_folder": "secsf",
+      "plugin_short_description": "secsf",
       "keywords": "",
       "_extensions": [
         "local_extensions.UnderlinedExtension"

@@ -24,7 +24,7 @@ lay of the land before going deeper into setup details or the API reference.
    preprocessing folder in the FREVA cache. This gives the model a predictable,
    consistent set of files to work with for each run.
 3. **Model inference + postprocessing**
-   The prepared weather data are then passed through the SECS TensorFlow
+   The prepared weather data are then passed through the SECSF TensorFlow
    model. The resulting prediction is written to NetCDF and enriched with
    CF-friendly metadata so the output is easier to inspect and reuse.
 4. **Index results back into the Databrowser**
@@ -34,22 +34,22 @@ lay of the land before going deeper into setup details or the API reference.
 
 ## Repository layout
 
-- `secs_wrapper.py`
+- `secsf_wrapper.py`
   The FREVA-facing wrapper. It defines the plugin parameters, resolves inputs
   through the Databrowser, prepares the runtime environment, and handles result
   indexing.
-- `src/secs/compute_secs.py`
+- `src/secsf/compute_secs.py`
   A lightweight runner script that reads `out.json`, calls
   `pipeline.feed_secs(...)`, and writes the resulting output path back for
   the wrapper.
-- `src/secs/pipeline.py`
-  The core SECS workflow. This is where preprocessing, feature preparation,
+- `src/secsf/pipeline.py`
+  The core SECSF workflow. This is where preprocessing, feature preparation,
   TensorFlow inference, masking, and NetCDF writing are coordinated.
-- `src/secs/module_guardrail_preprocess_era5_plugin.py`
+- `src/secsf/module_guardrail_preprocess_era5_plugin.py`
   Helper routines dedicated to ERA5 preprocessing.
-- `src/secs/module_guardrail_preprocess_eobs_plugin.py`
+- `src/secsf/module_guardrail_preprocess_eobs_plugin.py`
   Helper routines dedicated to E-OBS preprocessing.
-- `src/secs/module_add_metadata_plugin.py`
+- `src/secsf/module_add_metadata_plugin.py`
   Metadata utilities used to enrich the final NetCDF output.
 - `plugin-env.yml` + `Makefile`
   The environment specification and convenience commands for building the local
@@ -64,7 +64,7 @@ lay of the land before going deeper into setup details or the API reference.
 - `project` (mandatory) — `reanalysis` (ERA5) or `user-b381971` (for the 0.25deg E-OBS)
 - `product` (mandatory) — `reanalysis` (ERA5) or `grid` (E-OBS)
 - `experiment` (mandatory) — `era5` or `eobs`
-- `crop_type` (mandatory) — crop type specific SECS surrogate model (e.g. SECS4M for maize)
+- `crop_type` (mandatory) — crop type specific SECSF surrogate model (e.g. SECS4M for maize)
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
@@ -76,7 +76,7 @@ lay of the land before going deeper into setup details or the API reference.
 > - ERA5
 > - 0.25deg version of EOBS indexed under `project=user-b381971`
 >
-> The SECS model can handle input datasets with spatial resolution of 0.25 degrees
+> The SECSF model can handle input datasets with spatial resolution of 0.25 degrees
 > or coarser, **but not finer resolutions.**
 >
 > Due to the training setup, the supported input domain is the extended European
@@ -122,7 +122,7 @@ When indexing via `add_output_to_databrowser`, FREVA enforces:
 - **realm**: the plugin name (derived from the wrapper class name)
 - **version**: derived from the FREVA history rowid
 
-In the current wrapper, `product_arg` is set to `secs_<experiment>`, so the indexed
+In the current wrapper, `product_arg` is set to `secsf_<experiment>`, so the indexed
 products appear with names such as:
 
 - `reanalysis.secs_era5`

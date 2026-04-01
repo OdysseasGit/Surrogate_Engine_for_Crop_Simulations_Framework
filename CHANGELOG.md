@@ -12,7 +12,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Option to select crop type specific SECS surrogate model (e.g. SECS4M for maize) via
+- Option to select crop type specific SECSF surrogate model (e.g. SECS4M for maize) via
   `crop_type` facet.
 
 > ⚠️ **Note:** ⚠️
@@ -21,7 +21,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- Plugin name to SECS, all code base from SECS4M to SECS, also in documentation.
+- Plugin name to SECSF, all code base from SECS4M to SECSF, also in documentation.
 - Code license to GPL-3.0-or-later.
 
 ### Fixed

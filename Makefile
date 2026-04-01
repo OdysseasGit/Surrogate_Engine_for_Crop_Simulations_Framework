@@ -64,18 +64,18 @@ clean-venv: ## remove the dev virtual environment
 	rm -rf venv
 
 lint/python: ## Check Python code
-	$(PYTHON) -m flake8 secs_wrapper.py src/secs src/tests
-	$(PYTHON) -m black --check secs_wrapper.py src/secs src/tests
-	$(PYTHON) -m isort --check secs_wrapper.py src/secs src/tests
-	$(PYTHON) -m blackdoc --check secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m flake8 secsf_wrapper.py src/secsf src/tests
+	$(PYTHON) -m black --check secsf_wrapper.py src/secsf src/tests
+	$(PYTHON) -m isort --check secsf_wrapper.py src/secsf src/tests
+	$(PYTHON) -m blackdoc --check secsf_wrapper.py src/secsf src/tests
 	$(PYTHON) -m reuse lint
 
 lint: lint/python ## apply all code checks together
 
 formatting:
-	$(PYTHON) -m isort secs_wrapper.py src/secs src/tests
-	$(PYTHON) -m black secs_wrapper.py src/secs src/tests
-	$(PYTHON) -m blackdoc secs_wrapper.py src/secs src/tests
+	$(PYTHON) -m isort secsf_wrapper.py src/secsf src/tests
+	$(PYTHON) -m black secsf_wrapper.py src/secsf src/tests
+	$(PYTHON) -m blackdoc secsf_wrapper.py src/secsf src/tests
 
 quick-test: ## run tests quickly, with local venv
 	$(PYTHON) -m pytest
@@ -86,7 +86,7 @@ test: ## run tox
 test-all: test test-docs ## run tests and test the docs
 
 coverage: ## check code coverage quickly, with local venv
-	$(PYTHON) -m pytest --cov src/secs --cov-report=html
+	$(PYTHON) -m pytest --cov src/secsf --cov-report=html
 
 docs: ## generate Sphinx HTML documentation, including API docs
 	cp CHANGELOG.md docs/changelog.md

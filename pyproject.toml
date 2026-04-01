@@ -7,9 +7,9 @@ build-backend = 'setuptools.build_meta'
 requires = ['setuptools >= 61.0']
 
 [project]
-name = "secs"
+name = "secsf"
 dynamic = ["version"]
-description = "secs"
+description = "secsf"
 
 readme = "README.md"
 authors = [
@@ -42,12 +42,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = 'https://gitlab.dkrz.de/bm1159/plugins4freva/secs'
+Homepage = 'https://gitlab.dkrz.de/bm1159/plugins4freva/secsf'
 
 Documentation = "https://secs4m-585452.gitlab-pages.dkrz.de/docs/"
 
-Source = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs"
-Tracker = "https://gitlab.dkrz.de/bm1159/plugins4freva/secs/issues/"
+Source = "https://gitlab.dkrz.de/bm1159/plugins4freva/secsf"
+Tracker = "https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/issues/"
 
 
 [project.optional-dependencies]
@@ -75,8 +75,8 @@ docs = [
     "myst_parser",
 ]
 dev = [
-    "secs[testsite]",
-    "secs[docs]",
+    "secsf[testsite]",
+    "secsf[docs]",
     "PyYAML",
     "toml",
 ]
@@ -90,7 +90,7 @@ license-files = ["LICENSES/*"]
 package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
-secs = ["py.typed"]
+secsf = ["py.typed"]
 
 [tool.setuptools.packages.find]
 namespaces = false
@@ -106,9 +106,9 @@ addopts = '-v'
 [tool.isort]
 profile = "black"
 line_length = 79
-src_paths = ["secs"]
+src_paths = ["secsf"]
 float_to_top = true
-known_first_party = "secs"
+known_first_party = "secsf"
 
 [tool.black]
 line-length = 79
