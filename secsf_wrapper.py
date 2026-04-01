@@ -49,7 +49,7 @@ class Secsf(plugin.PluginAbstract):
     ######################################################
 
     # [MANDATORY]: Version of the SECSF plugin (major, minor, patch) * Mandatory
-    __version__ = (2603, 2, 1)
+    __version__ = (2603, 3, 2)
     # [MANDATORY]: Short Description of the SECSF plugin * Mandatory
     __short_description__: str = "Crop-yield emulation from daily weather data with SECSF surrogate model."
     # [OPTIONAL]: category this plugin belongs to
@@ -126,6 +126,7 @@ class Secsf(plugin.PluginAbstract):
             default="maize",
             options={
                 "maize": "maize",
+                "spring-barley": "spring-barley",
             },
             help=("Select crop type specific SECSF surrogate model."),
         ),
@@ -441,7 +442,7 @@ class Secsf(plugin.PluginAbstract):
         compute_script = str(f"python {script_path}")
 
         print(
-            f"[SECSF V{'.'.join(str(e) for e in self.__version__)}] Calling: {compute_script} {cfg_path}"
+            f"🚀 [SECSF v{'.'.join(str(e) for e in self.__version__)}] Launching compute job: {compute_script} {cfg_path}"
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 

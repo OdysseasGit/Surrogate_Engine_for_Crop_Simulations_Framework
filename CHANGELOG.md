@@ -8,6 +8,21 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 All notable changes to this project are documented in this file.
 
+## v2603.3.2 - 2026-04-01
+
+### Added
+
+- crop model for `spring-barley`
+
+### Changed
+
+- Plugin name to SECSF, all code base from SECS4M to SECSF, also in documentation.
+- Output file:
+  - filename from `{year}_TWSO_SECS_{experiment}.nc` to `twso_{crop_model}_{experiment}_{year}.nc`
+  - variable name to `twso`
+- pretty printouts
+
+
 ## v2603.2.1 - 2026-03-24
 
 ### Added

@@ -38,6 +38,7 @@ paths = cfg_paths["paths"]
 
 models: dict[str, tuple[str, str]] = {
     "maize": (os.path.join(BASE_DIR, "secs4m_model.h5"), "SECS4M"),
+    "spring-barley": (os.path.join(BASE_DIR, "secs4b_model.h5"), "SECS4B"),
 }
 
 
@@ -711,9 +712,9 @@ def _mask_predictions(
 
     if isinstance(pred_xr_masked, xr.Dataset):
         return pred_xr_masked.rename(
-            {list(pred_xr_masked.data_vars)[0]: f"TWSO_{year}"}
+            {list(pred_xr_masked.data_vars)[0]: f"twso"}
         )
-    return pred_xr_masked.rename(f"TWSO_{year}")
+    return pred_xr_masked.rename(f"twso")
 
 
 def feed_secsf(
@@ -745,18 +746,20 @@ def feed_secsf(
         predictions_flpth: str
             The final path to the generated prediction NetCDF file.
     """
-    predictions_flpth = os.path.join(
-        os.sep, predictions_dir, f"{year}_TWSO_SECSF_{experiment_name}.nc"
-    )
-    print("Feeding SECSF:")
-    print(f"year: {year}")
-    print(f"experiment_name: {experiment_name}")
-    print(f"crop_type: {crop_type}")
-    print(f"filepaths: {filepaths}")
-    print(f"predictions_dir: {predictions_dir}")
-    print(f"preprocessed_dir: {preprocessed_dir}")
-
     model_file, model_name = models[crop_type]
+    predictions_flpth = os.path.join(
+        os.sep,
+        predictions_dir,
+        f"twso_{model_name.lower()}_{experiment_name}_{year}.nc",
+    )
+    print("🌾 Feeding SECSF with the following setup:")
+    print(f"  📅 year: {year}")
+    print(f"  🧪 experiment_name: {experiment_name}")
+    print(f"  🌱 crop_type: {crop_type}")
+    print(f"  📂 filepaths: {filepaths}")
+    print(f"  🗂️ predictions_dir: {predictions_dir}")
+    print(f"  🧹 preprocessed_dir: {preprocessed_dir}")
+
     pr_flpth, tasmin_flpth, tasmax_flpth = _preprocess_inputs(
         experiment_name, filepaths, preprocessed_dir
     )
@@ -785,12 +788,14 @@ def feed_secsf(
             "lat": merged_vars_lagged_slice.coords["lat"],
             "lon": merged_vars_lagged_slice.coords["lon"],
         },
-        name=f"{year}_TWSO_predictions_{experiment_name}",
+        name=f"twso",
     )
 
     pred_xr_masked = _mask_predictions(pred_xr, lsm_binary_remaped_flpth, year)
     pred_xr_masked.to_netcdf(predictions_flpth)
-    print(f"Finished predictions with {experiment_name}: {predictions_flpth}")
+    print(
+        f"✅ Finished predictions for {experiment_name} -> {predictions_flpth}"
+    )
     add_metadata(
         predictions_flpth, crop_type, model_name, "Odysseas Vlachopoulos"
     )
