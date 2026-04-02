@@ -750,7 +750,7 @@ def feed_secsf(
     predictions_flpth = os.path.join(
         os.sep,
         predictions_dir,
-        f"twso_{model_name.lower()}_{experiment_name}_{year}.nc",
+        f"twso_{model_name.lower()}_{crop_type}_{experiment_name}_{year}.nc",
     )
     print("🌾 Feeding SECSF with the following setup:")
     print(f"  📅 year: {year}")
