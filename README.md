@@ -15,7 +15,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 [![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat&labelColor=ef8336)](https://pycqa.github.io/isort/)
 [![PEP8](https://img.shields.io/badge/code%20style-pep8-orange.svg)](https://www.python.org/dev/peps/pep-0008/)
 <!-- [![Checked with mypy](http://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/) -->
-[![REUSE status](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secsf)](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secsf)
+[![REUSE status](https://api.reuse.software/badge/gitlab.dkrz.de/bm1159/plugins4freva/secsf)](https://api.reuse.software/info/gitlab.dkrz.de/bm1159/plugins4freva/secsf)
 
 This repository contains a **FREVA plugin** that runs the **SECSF** surrogate crop model (maize) using **daily ERA5** or **daily E-OBS** forcing data selected from the **FREVA Databrowser (Solr)**. The plugin is designed to be executed via the **DKRZ ClimXtreme FREVA portal** (dropdowns backed by Solr facets) and is also runnable via the FREVA CLI.
 
