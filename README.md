@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CI](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/badges/main/pipeline.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/-/pipelines?page=1&scope=all&ref=main)
 [![Code coverage](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/badges/main/coverage.svg)](https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/-/graphs/main/charts)
-[![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://secs4m-585452.gitlab-pages.dkrz.de/docs/)
+[![Docs](https://img.shields.io/badge/docs-Passed-green.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/docs/)
 <!-- [![Functional](https://img.shields.io/badge/Functional-Test-brown.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/func_test/) -->
 [![Production](https://img.shields.io/badge/Production-Test-ff33fc.svg)](https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/prod_test/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)

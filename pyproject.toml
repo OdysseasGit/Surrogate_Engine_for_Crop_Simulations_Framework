@@ -44,7 +44,7 @@ dependencies = [
 [project.urls]
 Homepage = 'https://gitlab.dkrz.de/bm1159/plugins4freva/secsf'
 
-Documentation = "https://secs4m-585452.gitlab-pages.dkrz.de/docs/"
+Documentation = "https://bm1159.gitlab-pages.dkrz.de/plugins4freva/secsf/docs/"
 
 Source = "https://gitlab.dkrz.de/bm1159/plugins4freva/secsf"
 Tracker = "https://gitlab.dkrz.de/bm1159/plugins4freva/secsf/issues/"

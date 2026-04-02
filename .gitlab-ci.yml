@@ -123,6 +123,7 @@ lint:
 #       - build/func_test
 
 prod-test:
+  stage: lint
   id_tokens:
     SITE_ID_TOKEN:
       aud: https://gitlab.dkrz.de
