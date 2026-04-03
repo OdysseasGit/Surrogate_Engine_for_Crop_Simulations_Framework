@@ -27,7 +27,7 @@ default_metadata = {
     "creator_email": "odysseas.vlachopoulos@zeu.uni-giessen.de",
     "creator_url": "https://gitlab.com/OdysseasVl/surrogate-engine-for-crop-simulations",
     "institution": "Justus Liebig University Giessen",
-    "references": "Vlachopoulos et al. (2025), in preparation",
+    "references": "Vlachopoulos et al. (2026), preprint: https://arxiv.org/abs/2602.20928",
     "source": "{model_name}; code under GPL-3.0",
     "comment": "Variables are on regular grid",
     "description": (
