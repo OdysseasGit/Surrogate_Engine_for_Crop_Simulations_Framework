@@ -38,7 +38,7 @@ paths = cfg_paths["paths"]
 
 models: dict[str, tuple[str, str]] = {
     "maize": (os.path.join(BASE_DIR, "secs4m_model.h5"), "SECS4M"),
-    "spring-barley": (os.path.join(BASE_DIR, "secs4b_model.h5"), "SECS4B"),
+    "spring-barley": (os.path.join(BASE_DIR, "secs4sb_model.h5"), "SECS4SB"),
 }
 
 
