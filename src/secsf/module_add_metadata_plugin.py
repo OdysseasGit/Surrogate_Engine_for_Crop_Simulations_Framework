@@ -48,8 +48,8 @@ twso_metadata = {
 }
 
 
-# TWSO or TWSO_YYYY (e.g. TWSO_2023)
-_TWSO_PATTERN = re.compile(r"^TWSO(_\d{4})?$")
+# TWSO/twso or TWSO/twso_YYYY (e.g. TWSO_2023, twso_2023)
+_TWSO_PATTERN = re.compile(r"^TWSO(_\d{4})?$", re.IGNORECASE)
 
 
 def add_twso_or_aoc_metadata_to_file(nc_path: str) -> None:
