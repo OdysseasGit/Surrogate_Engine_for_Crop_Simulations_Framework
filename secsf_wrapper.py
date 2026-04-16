@@ -49,7 +49,7 @@ class Secsf(plugin.PluginAbstract):
     ######################################################
 
     # [MANDATORY]: Version of the SECSF plugin (major, minor, patch) * Mandatory
-    __version__ = (2603, 3, 2)
+    __version__ = (2603, 4, 3)
     # [MANDATORY]: Short Description of the SECSF plugin * Mandatory
     __short_description__: str = "Crop-yield emulation from daily weather data with SECSF surrogate model."
     # [OPTIONAL]: category this plugin belongs to
