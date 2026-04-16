@@ -457,7 +457,11 @@ class Secsf(plugin.PluginAbstract):
         if result_file is None or not result_file.exists():
             raise RuntimeError(f"Result file missing: {result_file}")
 
-        model_type = {"maize": "secs4m"}
+        model_type = {
+            "maize": "secs4m",
+            "spring-barley": "secs4sb",
+        }
+
         # index into databrowser (Solr), keep in mind:
         # - real_project_name (in Solr): user-$USER # hardcoded
         # - real_product_name: "{project}.{product}"
@@ -468,7 +472,7 @@ class Secsf(plugin.PluginAbstract):
             project=config_dict["project"],
             product=f"secsf_{experiment_name}",
             model=model_type[config_dict["crop_type"].lower()],
-            ensemble=f"y{year}",
+            ensemble=f"r0",
             time_frequency="1day",
             variable="TWSO",
             experiment="Yields",
