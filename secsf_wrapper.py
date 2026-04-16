@@ -325,7 +325,7 @@ class Secsf(plugin.PluginAbstract):
         </head>
         <body>
             <div class="info-text">
-                You can access the produced data login to levante as it follows:
+                You can directly download the produced data from the link below or login to levante and and proceed with the exploration of the data.
             </div>
             <div class="terminal">
                 <div class="terminal-header">
@@ -438,7 +438,7 @@ class Secsf(plugin.PluginAbstract):
             str(plugin_env_lib) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         )
 
-        script_path = this_dir / "src" / "secsf" / "compute_secs.py"
+        script_path = this_dir / "src" / "secsf" / "compute_secsf.py"
         compute_script = str(f"python {script_path}")
 
         print(

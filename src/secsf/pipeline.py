@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import re
+import zipfile
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -793,10 +794,11 @@ def feed_secsf(
 
     pred_xr_masked = _mask_predictions(pred_xr, lsm_binary_remaped_flpth, year)
     pred_xr_masked.to_netcdf(predictions_flpth)
-    print(
-        f"✅ Finished predictions for {experiment_name} -> {predictions_flpth}"
-    )
     add_metadata(
         predictions_flpth, crop_type, model_name, "Odysseas Vlachopoulos"
     )
+    name, _ = os.path.splitext(predictions_flpth)
+    zip_path = f"{name}.zip"
+    with zipfile.ZipFile(zip_path, "w") as zipf:
+        zipf.write(predictions_flpth, predictions_dir)
     return predictions_flpth

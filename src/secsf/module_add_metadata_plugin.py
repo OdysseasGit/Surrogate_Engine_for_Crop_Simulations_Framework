@@ -78,8 +78,6 @@ def add_twso_or_aoc_metadata_to_file(nc_path: str) -> None:
             for k, val in twso_metadata.items():
                 setattr(v, k, val)
 
-    print(f"Updated TWSO ({len(twso_vars)}) var(s) in: {nc_path}")
-
 
 def add_metadata_to_file(nc_path: str, extra_meta: dict) -> None:
     """
@@ -103,7 +101,6 @@ def add_metadata_to_file(nc_path: str, extra_meta: dict) -> None:
         ds.date_modified = now_z
         for key, val in extra_meta.items():
             setattr(ds, key, val)
-    print(f"Updated metadata for: {nc_path}")
 
 
 def add_metadata(
