@@ -237,7 +237,4 @@ def run_preprocessing_eobs(
                 "status": status,
             }
         )
-
-    print("\nDone.")
-
     return [r["outfile"] for r in results]

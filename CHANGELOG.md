@@ -8,6 +8,22 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 All notable changes to this project are documented in this file.
 
+## v2603.4.3 - 2026-04-16
+
+### Added
+
+- zip output file: adds the possibility to download the result from the history
+  browser
+
+### Changed
+
+- `src/secsf/compute_secs.py` --> `src/secsf/compute_secs.py`
+
+### Fixed
+
+- minor bugs in wrapper
+- code cleanup
+
 ## v2603.3.2 - 2026-04-01
 
 ### Added

@@ -50,7 +50,7 @@ def main(config_path: str) -> None:
         preprocessed_dir=preprocessed_dir,
         crop_type=crop_type,
     )
-    print(f"[compute_secsf] result: {result_file}")
+    print(f"✅ Finished predictions for {experiment_name} -> {result_file}")
 
     result_filepath = cfg.get("result_filepath")
     if result_filepath:

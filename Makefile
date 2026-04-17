@@ -7,6 +7,7 @@ ENV_PREFIX := $(PWD)/plugin_env
 ENV_FILE   := plugin-env.yml
 .PHONY: clean clean-build clean-pyc clean-test coverage dist docs help install lint lint/flake8 lint/black all env env-update reuse-annotate clean-license
 .DEFAULT_GOAL := help
+export PATH := venv/bin:$(PATH)
 # ANSI color codes
 RED := \033[31m
 GREEN := \033[32m
