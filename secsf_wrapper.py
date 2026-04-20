@@ -416,11 +416,13 @@ class Secsf(plugin.PluginAbstract):
             "result_filepath": str(result_filepath),
         }
 
+        merged_config = {**config_dict, **payload}
+
         # The config_dict is passed on via a json file
         cfg_path = cachedir / "out.json"
         error_file = cachedir / "error.json"
         with cfg_path.open("w") as tf:
-            json.dump(payload, tf)
+            json.dump(merged_config, tf)
 
         # Build environment so that plugin_env's python is used
         env = os.environ.copy()
@@ -467,15 +469,16 @@ class Secsf(plugin.PluginAbstract):
         # - real_product_name: "{project}.{product}"
         # - real_institute_name: {freva_instance_name} # hardcoded
         # - real_realm_name: {plugin_name} # hardcoded
+        print(f"📤 Adding {result_file} to databrowser.")
         self.add_output_to_databrowser(
             plugin_output=result_file,
             project=config_dict["project"],
             product=f"secsf_{experiment_name}",
             model=model_type[config_dict["crop_type"].lower()],
-            ensemble=f"r0",
+            ensemble="r0",
             time_frequency="1day",
-            variable="TWSO",
-            experiment="Yields",
+            variable="twso",
+            experiment="yields",
             index_data=True,
         )
 
