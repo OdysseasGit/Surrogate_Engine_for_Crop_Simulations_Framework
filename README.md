@@ -34,20 +34,21 @@ This repository contains a **FREVA plugin** that runs the **SECSF** surrogate cr
 
 - `secsf_wrapper.py`
   FREVA plugin wrapper (Solr facet parameters, databrowser file resolution, environment wiring, and output indexing).
-- `src/compute_secs.py`
+- `src/secsf/compute_secs.py`
   Runner script: reads `out.json`, calls `pipeline.feed_secs(...)`, and writes back the produced output path.
-- `src/pipeline.py`
+- `src/secsf/pipeline.py`
   The SECSF pipeline: preprocessing call, lag-feature construction, TF inference, masking, NetCDF writing.
-- `src/module_guardrail_preprocess_era5_plugin.py`
+- `src/secsf/module_guardrail_preprocess_era5_plugin.py`
   ERA5 preprocessing.
-- `src/module_guardrail_preprocess_eobs_plugin.py`
+- `src/secsf/module_guardrail_preprocess_eobs_plugin.py`
   E-OBS preprocessing.
-- `src/module_add_metadata_plugin.py`
+- `src/secsf/module_add_metadata_plugin.py`
   Adds global and variable-level metadata to output NetCDF.
 - `plugin-env.yml` + `Makefile`
   Reproducible conda/mamba environment build for `./plugin_env`.
-- `plugin-paths.yml`
-  Absolute paths required by the pipeline (land-sea mask, XCES E-OBS reference file).
+- `src/secsf/config.yml`
+  Absolute paths required by the pipeline (land-sea mask, XCES E-OBS reference file),
+  and AI model info (filepath, name).
 
 ## Input parameters:
 
@@ -59,6 +60,7 @@ This repository contains a **FREVA plugin** that runs the **SECSF** surrogate cr
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
+- `linkmydata` (optional; default `False`)
 
 > ⚠️ **Note:** ⚠️
 >

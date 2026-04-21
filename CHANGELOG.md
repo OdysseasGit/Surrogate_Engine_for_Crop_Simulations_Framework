@@ -8,6 +8,18 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 All notable changes to this project are documented in this file.
 
+## v2603.5.4 - 2026-04-21
+
+### Changed
+
+- make `add_output_to_databrowser` optional (default `False`)
+- move `plugin-paths.yml` and model info to `src/secsf/config.yml`
+
+### Fixed
+
+- bug in zip output
+- format of linked datafile into databrowser
+
 ## v2603.4.3 - 2026-04-16
 
 ### Added
