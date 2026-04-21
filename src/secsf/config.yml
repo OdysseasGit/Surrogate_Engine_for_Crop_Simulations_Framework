@@ -5,3 +5,11 @@
 paths:
   lsm: /work/bm1159/XCES/xces-work/data/crawl_my_data/user-b381971/grid/ecmwf/lsm/lsm/fx/user_data/lsm/r0i0p0/lsm_fx_lsm_lsm_r0i0p0_201311290000-201311290000.nc
   eobs_xces: '/work/bm1159/XCES/data4xces/observations/grid/ECAD/ECAD/EOBS/day/atmos/day/r1i1p1/tasmax/v29.0e/tasmax_day_ECAD_EOBS_r1i1p1_20230101-20231231.nc'
+
+models:
+  maize:
+    file: secs4m_model.h5
+    name: SECS4M
+  spring-barley:
+    file: secs4sb_model.h5
+    name: SECS4SB

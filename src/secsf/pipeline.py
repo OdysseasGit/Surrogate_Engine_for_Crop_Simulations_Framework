@@ -14,7 +14,7 @@ import os
 import re
 import zipfile
 from collections.abc import Iterable, Sequence
-from typing import Any
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -30,17 +30,11 @@ from .module_guardrail_preprocess_era5_plugin import run_preprocessing_era
 month_start = 5
 days_to_emulate = 240
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(BASE_DIR)
-yml_path = os.path.join(parent_dir, "../plugin-paths.yml")
+yml_path = Path(__file__).resolve().parent / "config.yml"
 with open(yml_path, "r") as f:
-    cfg_paths = yaml.safe_load(f)
-paths = cfg_paths["paths"]
-
-models: dict[str, tuple[str, str]] = {
-    "maize": (os.path.join(BASE_DIR, "secs4m_model.h5"), "SECS4M"),
-    "spring-barley": (os.path.join(BASE_DIR, "secs4sb_model.h5"), "SECS4SB"),
-}
+    cfg = yaml.safe_load(f)
+paths = cfg["paths"]
+models = cfg["models"]
 
 
 def _norm_units(u: str | None) -> str:
@@ -747,7 +741,8 @@ def feed_secsf(
         predictions_flpth: str
             The final path to the generated prediction NetCDF file.
     """
-    model_file, model_name = models[crop_type]
+    model_file, model_name = models[crop_type].values()
+    model_file = Path(__file__).resolve().parent / model_file
     predictions_flpth = os.path.join(
         os.sep,
         predictions_dir,
