@@ -145,6 +145,11 @@ class Secsf(plugin.PluginAbstract):
             default=True,
             help=("Set to 'False' to keep the cache."),
         ),
+        Bool(
+            name="linkmydata",
+            default=False,
+            help=("Index the result back into the Databrowser."),
+        ),
     )
 
     def find_files(self, config_dict: dict[str, Any]) -> None:
@@ -448,39 +453,40 @@ class Secsf(plugin.PluginAbstract):
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
-        # read the produced result file path
-        with result_filepath.open("r") as f:
-            result_file_text = f.read().strip()
+        if config_dict["linkmydata"] is True:
+            # read the produced result file path
+            with result_filepath.open("r") as f:
+                result_file_text = f.read().strip()
 
-        result_file: Path | None = (
-            Path(result_file_text) if result_file_text else None
-        )
+            result_file: Path | None = (
+                Path(result_file_text) if result_file_text else None
+            )
 
-        if result_file is None or not result_file.exists():
-            raise RuntimeError(f"Result file missing: {result_file}")
+            if result_file is None or not result_file.exists():
+                raise RuntimeError(f"Result file missing: {result_file}")
 
-        model_type = {
-            "maize": "secs4m",
-            "spring-barley": "secs4sb",
-        }
+            model_type = {
+                "maize": "secs4m",
+                "spring-barley": "secs4sb",
+            }
 
-        # index into databrowser (Solr), keep in mind:
-        # - real_project_name (in Solr): user-$USER # hardcoded
-        # - real_product_name: "{project}.{product}"
-        # - real_institute_name: {freva_instance_name} # hardcoded
-        # - real_realm_name: {plugin_name} # hardcoded
-        print(f"📤 Adding {result_file} to databrowser.")
-        self.add_output_to_databrowser(
-            plugin_output=result_file,
-            project=config_dict["project"],
-            product=f"secsf_{experiment_name}",
-            model=model_type[config_dict["crop_type"].lower()],
-            ensemble="r0",
-            time_frequency="1day",
-            variable="twso",
-            experiment="yields",
-            index_data=True,
-        )
+            # index into databrowser (Solr), keep in mind:
+            # - real_project_name (in Solr): user-$USER # hardcoded
+            # - real_product_name: "{project}.{product}"
+            # - real_institute_name: {freva_instance_name} # hardcoded
+            # - real_realm_name: {plugin_name} # hardcoded
+            print(f"📤 Adding {result_file} to databrowser.")
+            self.add_output_to_databrowser(
+                plugin_output=result_file,
+                project=config_dict["project"],
+                product=f"secsf_{experiment_name}",
+                model=model_type[config_dict["crop_type"].lower()],
+                ensemble="r0",
+                time_frequency="1day",
+                variable="twso",
+                experiment="yields",
+                index_data=True,
+            )
 
         if config_dict["cacheclear"] is True:
             rmtree(cachedir)
