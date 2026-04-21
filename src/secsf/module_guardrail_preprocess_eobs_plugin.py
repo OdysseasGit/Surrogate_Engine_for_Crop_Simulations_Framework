@@ -20,12 +20,10 @@ import numpy as np
 import xarray as xr
 import yaml
 
-BASE_DIR = Path(__file__).resolve().parent
-parent_dir = BASE_DIR.parent
-yml_path = parent_dir.parent / "plugin-paths.yml"
-with yml_path.open("r") as f:
-    cfg_paths = yaml.safe_load(f)
-paths = cfg_paths["paths"]
+yml_path = Path(__file__).resolve().parent / "config.yml"
+with open(yml_path, "r") as f:
+    cfg = yaml.safe_load(f)
+paths = cfg["paths"]
 
 
 try:

@@ -54,9 +54,9 @@ lay of the land before going deeper into setup details or the API reference.
 - `plugin-env.yml` + `Makefile`
   The environment specification and convenience commands for building the local
   `./plugin_env`.
-- `plugin-paths.yml`
+- `src/secsf/config.yml`
   Project-specific absolute paths needed by the pipeline, such as the land-sea
-  mask and the XCES E-OBS reference file.
+  mask, the XCES E-OBS reference file, and AI model info (filepath, name)
 
 ## Input parameters
 
@@ -68,6 +68,7 @@ lay of the land before going deeper into setup details or the API reference.
 - `cachedir` (optional; default `$USER_CACHE_DIR`)
 - `outputdir` (optional; default `$USER_OUTPUT_DIR/$SYSTEM_DATETIME`)
 - `cacheclear` (optional; default `True`)
+- `linkmydata` (optional; default `False`)
 
 > ⚠️ **Note:** ⚠️
 >

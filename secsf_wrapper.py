@@ -49,7 +49,7 @@ class Secsf(plugin.PluginAbstract):
     ######################################################
 
     # [MANDATORY]: Version of the SECSF plugin (major, minor, patch) * Mandatory
-    __version__ = (2603, 4, 3)
+    __version__ = (2603, 5, 4)
     # [MANDATORY]: Short Description of the SECSF plugin * Mandatory
     __short_description__: str = "Crop-yield emulation from daily weather data with SECSF surrogate model."
     # [OPTIONAL]: category this plugin belongs to
@@ -144,6 +144,11 @@ class Secsf(plugin.PluginAbstract):
             name="cacheclear",
             default=True,
             help=("Set to 'False' to keep the cache."),
+        ),
+        Bool(
+            name="linkmydata",
+            default=False,
+            help=("Index the result back into the Databrowser."),
         ),
     )
 
@@ -416,11 +421,13 @@ class Secsf(plugin.PluginAbstract):
             "result_filepath": str(result_filepath),
         }
 
+        merged_config = {**config_dict, **payload}
+
         # The config_dict is passed on via a json file
         cfg_path = cachedir / "out.json"
         error_file = cachedir / "error.json"
         with cfg_path.open("w") as tf:
-            json.dump(payload, tf)
+            json.dump(merged_config, tf)
 
         # Build environment so that plugin_env's python is used
         env = os.environ.copy()
@@ -446,38 +453,45 @@ class Secsf(plugin.PluginAbstract):
         )
         self.call_process(compute_script, cfg_path, error_file, env=env)
 
-        # read the produced result file path
-        with result_filepath.open("r") as f:
-            result_file_text = f.read().strip()
+        if config_dict["linkmydata"] is True:
+            import yaml
 
-        result_file: Path | None = (
-            Path(result_file_text) if result_file_text else None
-        )
+            yml_path = Path(__file__).resolve().parent / "src/secsf/config.yml"
+            with open(yml_path, "r") as f:
+                cfg = yaml.safe_load(f)
+            models = cfg["models"]
+            model_name = models[config_dict["crop_type"].lower()][
+                "name"
+            ].lower()
 
-        if result_file is None or not result_file.exists():
-            raise RuntimeError(f"Result file missing: {result_file}")
+            # read the produced result file path
+            with result_filepath.open("r") as f:
+                result_file_text = f.read().strip()
 
-        model_type = {
-            "maize": "secs4m",
-            "spring-barley": "secs4sb",
-        }
+            result_file: Path | None = (
+                Path(result_file_text) if result_file_text else None
+            )
 
-        # index into databrowser (Solr), keep in mind:
-        # - real_project_name (in Solr): user-$USER # hardcoded
-        # - real_product_name: "{project}.{product}"
-        # - real_institute_name: {freva_instance_name} # hardcoded
-        # - real_realm_name: {plugin_name} # hardcoded
-        self.add_output_to_databrowser(
-            plugin_output=result_file,
-            project=config_dict["project"],
-            product=f"secsf_{experiment_name}",
-            model=model_type[config_dict["crop_type"].lower()],
-            ensemble=f"r0",
-            time_frequency="1day",
-            variable="TWSO",
-            experiment="Yields",
-            index_data=True,
-        )
+            if result_file is None or not result_file.exists():
+                raise RuntimeError(f"Result file missing: {result_file}")
+
+            # index into databrowser (Solr), keep in mind:
+            # - real_project_name (in Solr): user-$USER # hardcoded
+            # - real_product_name: "{project}.{product}"
+            # - real_institute_name: {freva_instance_name} # hardcoded
+            # - real_realm_name: {plugin_name} # hardcoded
+            print(f"📤 Adding {result_file} to databrowser")
+            self.add_output_to_databrowser(
+                plugin_output=result_file,
+                project=config_dict["project"],
+                product=f"secsf_{experiment_name}",
+                model=model_name,
+                ensemble="r0",
+                time_frequency="1day",
+                variable="twso",
+                experiment="yields",
+                index_data=True,
+            )
 
         if config_dict["cacheclear"] is True:
             rmtree(cachedir)
