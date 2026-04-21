@@ -800,5 +800,5 @@ def feed_secsf(
     name, _ = os.path.splitext(predictions_flpth)
     zip_path = f"{name}.zip"
     with zipfile.ZipFile(zip_path, "w") as zipf:
-        zipf.write(predictions_flpth, predictions_dir)
+        zipf.write(predictions_flpth)
     return predictions_flpth
